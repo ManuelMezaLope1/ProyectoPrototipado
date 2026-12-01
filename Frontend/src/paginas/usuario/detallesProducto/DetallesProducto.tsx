@@ -321,24 +321,6 @@ function ProductDetailContent({ id }) {
         </div>
       </div>
 
-      {related.length > 0 && (
-        <section className="mt-28" aria-label="Recomendaciones para tu outfit">
-          <div className="flex items-end justify-between gap-6">
-            <div>
-              <span className="eyebrow">Completa el look</span>
-              <h2 className="mt-5 text-4xl tracking-[-0.02em] md:text-5xl">Recomendaciones para tu outfit</h2>
-            </div>
-            <Link
-              to="/catalogo"
-              className="mb-1 inline-flex shrink-0 items-center gap-3 border-b border-sara-ink pb-2 text-[12px] font-semibold"
-            >
-              Ver más <ArrowRight size={16} strokeWidth={1.8} />
-            </Link>
-          </div>
-          <Productos items={related} className="mt-12 xl:grid-cols-4" />
-        </section>
-      )}
-
       {guideOpen && <GuiaTalla onClose={() => setGuideOpen(false)} />}
     </div>
   );

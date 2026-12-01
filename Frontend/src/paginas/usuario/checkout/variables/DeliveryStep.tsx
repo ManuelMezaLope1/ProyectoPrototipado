@@ -1,4 +1,4 @@
-import { SHIPPING } from "../../../../data/DatosCuenta";
+import { DISTRICTS, SHIPPING } from "../../../../data/DatosCuenta";
 import Field, { inputClass } from "../../../../data/Field";
 import { STORE_INFO } from "../../../../data/site";
 import { formatPrice } from "../../catalogo/variable/ProductVariable";
@@ -76,15 +76,15 @@ export default function DeliveryStep({ delivery, setDelivery, errors, savedAddre
                   value={delivery.street}
                   onChange={set('street')}
                   placeholder="Av. / Calle y número, dpto."
-                  className={inputClass(errors.street)}
+                  className={inputClass(errors?.street)}
                 />
               </Field>
-              <Field label="Distrito" htmlFor="co-district" error={errors.district}>
+              <Field label="Distrito" htmlFor="co-district" error={errors?.district}>
                 <select
                   id="co-district"
-                  value={delivery.district}
+                  value={delivery?.district}
                   onChange={set('district')}
-                  className={inputClass(errors.district)}
+                  className={inputClass(errors?.district)}
                 >
                   <option value="">Selecciona…</option>
                   {DISTRICTS.map((d) => (
