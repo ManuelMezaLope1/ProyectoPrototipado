@@ -1,27 +1,19 @@
 
-import { useState } from "react";
-import {
-  Plus,
-  Pencil,
-  Trash2,
-  Tag,
-  CalendarDays,
-  Percent,
-  Power,
-} from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { Plus, Pencil, Trash2, Tag, CalendarDays, Percent, Power } from "lucide-react";
+import type { TipoPromocionInterfaz, PromocionInterfaz, DetallesPromocion } from "../../../../servicios/promociones/interfaz/PromocionInterfaz";
+import Modal from "../variables/Modal";
+import { actualizarEstadoPromocion, eliminarPromocionApi, obtenerPromociones, obtenerTipoPromociones, registrarPromocion } from "../../../../servicios/promociones/PromocionServicio";
+import Swal from "sweetalert2";
+import type { CategoriaInterfaz } from "../../../../servicios/categorias/interfaz/CategoriaInterfaz";
+import type { ColeccionInterfaz } from "../../../../servicios/colecciones/interfaz/ColeccionInterfaz";
+import type { ProductoCompleto } from "../../../../servicios/productos/interfaz/ProductoInterfaz";
+import { obtenerCategorias } from "../../../../servicios/categorias/CategoriaServicio";
+import { obtenerColeccion } from "../../../../servicios/colecciones/ColeccionServicio";
+import { obtenerProductos } from "../../../../servicios/productos/ProductoServicio";
 
-interface Promocion {
-  id: number;
-  nombre: string;
-  tipo: "general" | "categoria" | "producto";
-  descuento: number;
-  objetivo: string;
-  fechaInicio: string;
-  fechaFin: string;
-  activa: boolean;
-}
 
-const PROMOCIONES_INICIALES: Promocion[] = [
+/*const PROMOCIONES_INICIALES: Promocion[] = [
   {
     id: 1,
     nombre: "Black Friday",
@@ -52,121 +44,257 @@ const PROMOCIONES_INICIALES: Promocion[] = [
     fechaFin: "2026-12-15",
     activa: false,
   },
-];
+];*/
 
 export default function PromocionesDashboard() {
-  const [promociones, setPromociones] =
-    useState<Promocion[]>(PROMOCIONES_INICIALES);
+  const [promociones, setPromociones] = useState<PromocionInterfaz[]>([]);
+  const [promo, setPromo] = useState<DetallesPromocion[]>([]);
+  const [abrirModal, setAbrirModal] = useState(false);
 
-  const [mostrarFormulario, setMostrarFormulario] = useState(false);
-  const [editando, setEditando] = useState<number | null>(null);
+  const [nombre, setNombre] = useState<string | "">("");
+  const [tipoPromocionId, setTipoPromocionId] = useState<number | null>(null);
+  const [descuento, setDescuento] = useState<string | "">("");
+  const [fechaInicio, setFechaInicio] = useState<string | null>(null);
+  const [fechaFin, setFechaFin] = useState<string | null>(null);
 
-  const formularioInicial: Promocion = {
-    id: 0,
-    nombre: "",
-    tipo: "producto",
-    descuento: 10,
-    objetivo: "",
-    fechaInicio: "",
-    fechaFin: "",
-    activa: true,
-  };
+  const [tipoPromociones, setTipoPromociones] = useState<TipoPromocionInterfaz[]>([]);
+  const [categoriaId, setCategoriaId] = useState<number | null>(null);
+  const [categorias, setCategorias] = useState<CategoriaInterfaz[]>([]);
+  const [coleccionId, setColeccionId] = useState<number | null>(null);
+  const [colecciones, setColecciones] = useState<ColeccionInterfaz[]>([]);
+  const [productoIds, setProductoIds] = useState<number[]>([]);
+  const [productos, setProductos] = useState<ProductoCompleto[]>([]);
 
-  const [formulario, setFormulario] =
-    useState<Promocion>(formularioInicial);
+  const [guardando, setGuardando] = useState(false);
 
-  const abrirFormulario = (promocion?: Promocion) => {
-    if (promocion) {
-      setFormulario({ ...promocion });
-      setEditando(promocion.id);
-    } else {
-      setFormulario({
-        ...formularioInicial,
-        id: 0,
-      });
-      setEditando(null);
+  useEffect(() => {
+    async function cargarDatos() {
+      try {
+        const [dataTipoPromocion, dataCategorias, dataColecciones, dataProductos, dataPromociones] = await Promise.all([
+          obtenerTipoPromociones(),
+          obtenerCategorias(),
+          obtenerColeccion(),
+          obtenerProductos(),
+          obtenerPromociones()
+        ]);
+
+        setTipoPromociones(dataTipoPromocion);
+        setCategorias(dataCategorias);
+        setColecciones(dataColecciones);
+        setProductos(dataProductos);
+        setPromo(dataPromociones);
+      } catch (error) {
+        console.error("Error al cargar datos:", error);
+      }
     }
 
-    setMostrarFormulario(true);
-  };
-
-  const guardarPromocion = () => {
-    if (
-      !formulario.nombre.trim() ||
-      !formulario.objetivo.trim() ||
-      !formulario.fechaInicio ||
-      !formulario.fechaFin
-    ) {
-      alert("Completa todos los campos.");
-      return;
-    }
-
-    if (formulario.descuento <= 0 || formulario.descuento > 100) {
-      alert("El descuento debe estar entre 1% y 100%.");
-      return;
-    }
-
-    if (formulario.fechaFin < formulario.fechaInicio) {
-      alert("La fecha de finalización no puede ser anterior al inicio.");
-      return;
-    }
-
-    if (editando !== null) {
-      setPromociones((anteriores) =>
-        anteriores.map((p) =>
-          p.id === editando ? { ...formulario, id: editando } : p
-        )
-      );
-    } else {
-      const nuevaPromocion = {
-        ...formulario,
-        id:
-          promociones.length > 0
-            ? Math.max(...promociones.map((p) => p.id)) + 1
-            : 1,
-      };
-
-      setPromociones((anteriores) => [
-        ...anteriores,
-        nuevaPromocion,
-      ]);
-    }
-
-    setMostrarFormulario(false);
-    setFormulario(formularioInicial);
-    setEditando(null);
-  };
+    cargarDatos();
+  }, []);
 
   const eliminarPromocion = (id: number) => {
-    if (confirm("¿Deseas eliminar esta promoción?")) {
-      setPromociones((anteriores) =>
-        anteriores.filter((p) => p.id !== id)
-      );
-    }
-  };
+    Swal.fire({
+      title: "¿Está seguro?",
+      icon: "warning",
+      text: "¿Deseas eliminar esta promoción?",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Estoy seguro"
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await eliminarPromocionApi(id);
 
-  const cambiarEstado = (id: number) => {
-    setPromociones((anteriores) =>
-      anteriores.map((p) =>
-        p.id === id ? { ...p, activa: !p.activa } : p
-      )
-    );
-  };
+          setPromo(prev =>
+            prev.filter(cat => cat.ID !== id)
+          );
 
-  const activas = promociones.filter((p) => p.activa).length;
+          if (id === id) {
+            limpiarFormulario();
+          }
 
-  const obtenerEstado = (promocion: Promocion) => {
-    if (!promocion.activa) return "Inactiva";
-
-    const hoy = new Date().toLocaleDateString("en-CA", {
-      timeZone: "America/Lima",
+          Swal.fire({
+            title: "Felicidades",
+            icon: "success",
+            text: "Se eliminó la promoción.",
+            timer: 1000,
+            showConfirmButton: false
+          });
+        } catch (error) {
+          console.error(error);
+          Swal.fire({
+            title: 'Error',
+            icon: 'error',
+            text: error instanceof Error
+              ? error.message
+              : 'No se pudo eliminar la promoción.',
+          });
+        }
+      }
     });
-
-    if (hoy < promocion.fechaInicio) return "Programada";
-    if (hoy > promocion.fechaFin) return "Vencida";
-
-    return "Activa";
   };
+
+  const limpiarFormulario = () => {
+    setNombre('');
+    setDescuento('');
+    setTipoPromocionId(null)
+    setFechaInicio(null)
+    setFechaFin(null);
+  }
+
+  const nombreExiste = promociones.some(
+    (prom) =>
+      prom.nombre.trim().toLowerCase() === nombre.trim().toLowerCase()
+  )
+
+  const guardarPromocion = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!nombre.trim() || !descuento.trim() || fechaInicio === null || fechaFin === null || fechaInicio === "" || fechaFin === "") {
+      Swal.fire({
+        icon: "warning",
+        title: "Campos incompletos",
+        text: "Complete todos los campos."
+      });
+      return;
+    }
+
+    if ((coleccionId === null || undefined) && (categoriaId === null || undefined) && productoIds.length === 0) {
+      Swal.fire({
+        icon: "warning",
+        title: "Oops...",
+        text: "Elija un tipo de promoción."
+      });
+      return;
+    } else if ((coleccionId !== null || undefined) && productoIds.length > 0) {
+      Swal.fire({
+        icon: "warning",
+        title: "Oops...",
+        text: "Elija un solo tipo de promoción."
+      });
+      return;
+    } else if ((categoriaId !== null || undefined) && productoIds.length > 0) {
+      Swal.fire({
+        icon: "warning",
+        title: "Oops...",
+        text: "Elija un solo tipo de promoción."
+      });
+      return;
+    } else if ((coleccionId !== null || undefined) && (categoriaId !== null || undefined)) {
+      Swal.fire({
+        icon: "warning",
+        title: "Oops...",
+        text: "Elija un solo tipo de promoción."
+      });
+      return;
+    }
+
+    if (nombreExiste) {
+      Swal.fire({
+        title: "Promoción duplicada",
+        text: "Ya existe una promoción con ese nombre.",
+        icon: "warning",
+      });
+      return;
+    } else {
+      setGuardando(true);
+
+      try {
+        const datos = {
+          nombre: nombre.trim(),
+          descuento: descuento.trim(),
+          tipoPromocionId,
+          fechaInicio: fechaInicio.trim(),
+          fechaFin: fechaFin.trim(),
+          coleccionId: coleccionId,
+          categoriaId: categoriaId,
+          productoIds: productoIds
+        };
+
+        const nuevaPromocion = await registrarPromocion(datos);
+
+        setPromociones(prev => [...prev, nuevaPromocion]);
+
+        Swal.fire({
+          title: "¡Felicidades!",
+          icon: "success",
+          text: "Se registró la nueva promoción.",
+          timer: 1200,
+          showConfirmButton: false
+        });
+
+        limpiarFormulario();
+        setAbrirModal(false);
+
+      } catch (error) {
+        Swal.fire({
+          title: "Oops...",
+          icon: "error",
+          text: error instanceof Error
+            ? error.message
+            : "No se pudo registrar la colección."
+        });
+      } finally {
+        setGuardando(false);
+      }
+    }
+  }
+
+  const editarPromocion = () => {
+    Swal.fire({
+      title: "Alto",
+      icon: "info",
+      text: "Función en progreso.",
+    });
+  }
+
+  const actualizarEstado = (id: number, estadoPromocion: string) => {
+    Swal.fire({
+      title: "¿Está seguro?",
+      icon: "warning",
+      text: "¿Desea iniciar esta promoción?",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Estoy seguro"
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          const estado: "Activa" | "En Espera" =
+            estadoPromocion === "Activa"
+              ? "En Espera"
+              : "Activa";
+
+          console.log(estado)
+
+          await actualizarEstadoPromocion(id, {
+            estadoPromocion: estado
+          });
+
+          setPromo(prev =>
+            prev.filter(cat => cat.ID !== id)
+          );
+
+          Swal.fire({
+            title: "Felicidades",
+            icon: "success",
+            text: "Se actualizó el estado de la promoción.",
+            timer: 1000,
+            showConfirmButton: false
+          });
+        } catch (error) {
+          console.error(error);
+          Swal.fire({
+            title: 'Error',
+            icon: 'error',
+            text: error instanceof Error
+              ? error.message
+              : 'No se pudo actualizar la promoción.',
+          });
+        }
+      }
+    });
+  }
 
   return (
     <div className="space-y-8">
@@ -178,13 +306,12 @@ export default function PromocionesDashboard() {
           </p>
         </div>
 
-        <button onClick={() => abrirFormulario()} className="btn-agregar justify-center">
+        <button onClick={() => setAbrirModal(true)} className="btn-agregar justify-center">
           <Plus size={17} />
           Nueva promoción
         </button>
       </div>
 
-      {/* Estadísticas */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="border border-sara-line bg-white p-5">
           <div className="flex items-center justify-between">
@@ -193,7 +320,7 @@ export default function PromocionesDashboard() {
             </p>
             <Tag size={20} className="text-sara-brown" />
           </div>
-          <h2 className="mt-3 text-3xl">{promociones.length}</h2>
+          <h2 className="mt-3 text-3xl">{promo.length}</h2>
         </div>
 
         <div className="border border-sara-line bg-white p-5">
@@ -203,19 +330,17 @@ export default function PromocionesDashboard() {
             </p>
             <Percent size={20} className="text-sara-brown" />
           </div>
-          <h2 className="mt-3 text-3xl">{activas}</h2>
+          <h2 className="mt-3 text-3xl">{promo.filter((p) => p.estadoPromocion === "Activa").length}</h2>
         </div>
 
         <div className="border border-sara-line bg-white p-5">
           <div className="flex items-center justify-between">
             <p className="text-sm text-sara-stone">
-              Promociones programadas
+              Promociones en espera
             </p>
             <CalendarDays size={20} className="text-sara-brown" />
           </div>
-          <h2 className="mt-3 text-3xl">
-            {promociones.filter((p) => obtenerEstado(p) === "Programada").length}
-          </h2>
+          <h2 className="mt-3 text-3xl">{promo.filter((p) => p.estadoPromocion === "En Espera").length}</h2>
         </div>
       </div>
 
@@ -228,7 +353,7 @@ export default function PromocionesDashboard() {
           </p>
         </div>
 
-        {promociones.length === 0 ? (
+        {promo.length === 0 ? (
           <div className="px-6 py-16 text-center">
             <Tag size={36} className="mx-auto text-sara-stone" />
             <h3 className="mt-4 text-lg">Sin promociones</h3>
@@ -238,15 +363,9 @@ export default function PromocionesDashboard() {
           </div>
         ) : (
           <div className="divide-y divide-sara-line">
-            {promociones.map((promocion) => {
-              const estado = obtenerEstado(promocion);
-
+            {promo.map((promocion) => {
               return (
-                <div
-                  key={promocion.id}
-                  className="flex flex-col justify-between gap-5 p-5 transition hover:bg-sara-cream/40 md:flex-row md:items-center"
-                >
-                  {/* Información */}
+                <div key={promocion.ID} className="flex flex-col justify-between gap-5 p-5 transition hover:bg-sara-cream/40 md:flex-row md:items-center">
                   <div className="flex items-start gap-4">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center bg-sara-sand">
                       <Tag size={21} className="text-sara-brown" />
@@ -259,23 +378,18 @@ export default function PromocionesDashboard() {
                         </h3>
 
                         <span
-                          className={`rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-wider ${
-                            estado === "Activa"
-                              ? "bg-green-100 text-green-700"
-                              : estado === "Programada"
+                          className={`rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-wider ${promocion.estadoPromocion === "Activa"
+                            ? "bg-green-100 text-green-700"
+                            : promocion.estadoPromocion === "Programada"
                               ? "bg-blue-100 text-blue-700"
-                              : estado === "Vencida"
-                              ? "bg-red-100 text-red-700"
-                              : "bg-gray-100 text-gray-600"
-                          }`}
+                              : promocion.estadoPromocion === "Vencida"
+                                ? "bg-red-100 text-red-700"
+                                : "bg-gray-100 text-gray-600"
+                            }`}
                         >
-                          {estado}
+                          {promocion.estadoPromocion}
                         </span>
                       </div>
-
-                      <p className="mt-1 text-sm text-sara-stone">
-                        {promocion.objetivo}
-                      </p>
 
                       <p className="mt-2 text-xs text-sara-stone">
                         {promocion.fechaInicio} — {promocion.fechaFin}
@@ -295,24 +409,15 @@ export default function PromocionesDashboard() {
                     </div>
 
                     <div className="flex gap-2">
-                      <button
-                        onClick={() => cambiarEstado(promocion.id)}
-                        className="border border-sara-line p-2 text-sara-stone transition hover:bg-sara-sand hover:text-sara-ink cursor-pointer"
-                        title="Activar / desactivar"
-                      >
+                      <button onClick={() => actualizarEstado(promocion.ID, promocion.estadoPromocion)} className="border border-sara-line p-2 text-sara-stone transition hover:bg-sara-sand hover:text-sara-ink cursor-pointer" title="Activar / desactivar">
                         <Power size={17} />
                       </button>
 
-                      <button
-                        onClick={() => abrirFormulario(promocion)}
-                        className="btn-editar flex w-auto items-center gap-2">
-                        <Pencil size={15} />
-                        Editar
+                      <button onClick={() => editarPromocion()} className="btn-editar flex w-auto items-center gap-2">
+                        <Pencil size={15} /> Editar
                       </button>
 
-                      <button
-                        onClick={() => eliminarPromocion(promocion.id)}
-                        className="border border-red-200 p-2 text-red-600 transition hover:bg-red-50 cursor-pointer" title="Eliminar">
+                      <button onClick={() => eliminarPromocion(promocion.ID)} className="border border-red-200 p-2 text-red-600 transition hover:bg-red-50 cursor-pointer" title="Eliminar">
                         <Trash2 size={17} />
                       </button>
                     </div>
@@ -324,210 +429,144 @@ export default function PromocionesDashboard() {
         )}
       </div>
 
-      {/* Modal */}
-      {mostrarFormulario && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
-          <div className="my-auto w-full max-w-xl bg-white shadow-xl">
-
-            <div className="flex items-center justify-between border-b border-sara-line p-6">
-              <div>
-                <h2 className="text-xl">
-                  {editando !== null ? "Editar promoción" : "Nueva promoción"}
-                </h2>
-                <p className="mt-1 text-xs text-sara-stone">
-                  Configura los detalles de tu oferta.
-                </p>
-              </div>
-
-              <button
-                onClick={() => setMostrarFormulario(false)}
-                className="text-sara-stone hover:text-sara-ink"
-              >
-                <span className="text-xl">×</span>
-              </button>
-            </div>
-
-            <div className="max-h-[70vh] space-y-5 overflow-y-auto p-6">
-
-              <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-sara-stone">
-                  Nombre de la promoción
-                </label>
-                <input
-                  className="input"
-                  value={formulario.nombre}
-                  onChange={(e) =>
-                    setFormulario({ ...formulario, nombre: e.target.value })
-                  }
-                  placeholder="Ej. Black Friday"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-sara-stone">
-                  Tipo de promoción
-                </label>
-                <select
-                  className="select w-full"
-                  value={formulario.tipo}
-                  onChange={(e) =>
-                    setFormulario({
-                      ...formulario,
-                      tipo: e.target.value as Promocion["tipo"],
-                      objetivo: "",
-                    })
-                  }
-                >
-                  <option value="general">Descuento general</option>
-                  <option value="categoria">Por categoría</option>
-                  <option value="producto">Por producto</option>
-                </select>
-              </div>
-
-              {formulario.tipo !== "general" && (
-                <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-sara-stone">
-                    {formulario.tipo === "categoria" ? "Categoría" : "Producto"}
-                  </label>
-
-                  <input
-                    className="input"
-                    value={formulario.objetivo}
-                    onChange={(e) =>
-                      setFormulario({
-                        ...formulario,
-                        objetivo: e.target.value,
-                      })
-                    }
-                    placeholder={
-                      formulario.tipo === "categoria"
-                        ? "Ej. Ropa de mujer"
-                        : "Ej. Blazer estructurado"
-                    }
-                  />
-                </div>
-              )}
-
-              {formulario.tipo === "general" && (
-                <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-sara-stone">
-                    Aplicación
-                  </label>
-                  <input
-                    className="input bg-sara-cream"
-                    value="Todos los productos"
-                    disabled
-                  />
-                </div>
-              )}
-
-              <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-sara-stone">
-                  Porcentaje de descuento
-                </label>
-                <div className="relative">
-                  <input
-                    type="number"
-                    min="1"
-                    max="100"
-                    className="input pr-12"
-                    value={formulario.descuento}
-                    onChange={(e) =>
-                      setFormulario({
-                        ...formulario,
-                        descuento: Number(e.target.value),
-                      })
-                    }
-                  />
-                  <span className="absolute right-4 top-2 text-sara-stone">
-                    %
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-sara-stone">
-                    Fecha de inicio
-                  </label>
-                  <input
-                    type="date"
-                    className="input"
-                    value={formulario.fechaInicio}
-                    onChange={(e) =>
-                      setFormulario({
-                        ...formulario,
-                        fechaInicio: e.target.value,
-                      })
-                    }
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-sara-stone">
-                    Fecha de finalización
-                  </label>
-                  <input
-                    type="date"
-                    min={formulario.fechaInicio || undefined}
-                    className="input"
-                    value={formulario.fechaFin}
-                    onChange={(e) =>
-                      setFormulario({
-                        ...formulario,
-                        fechaFin: e.target.value,
-                      })
-                    }
-                  />
-                </div>
-              </div>
-
-              <label className="flex items-center gap-3 border-t border-sara-line pt-4 text-sm text-sara-ink">
-                <input
-                  type="checkbox"
-                  checked={formulario.activa}
-                  onChange={(e) =>
-                    setFormulario({
-                      ...formulario,
-                      activa: e.target.checked,
-                    })
-                  }
-                  className="accent-sara-brown"/>
-                Activar promoción
+      <Modal maxWidth="max-w-xl" abierto={abrirModal} onCerrar={() => { setAbrirModal(false) }} titulo="Registrar promoción">
+        <form onSubmit={guardarPromocion} className="space-y-4">
+          <div className="max-h-[70vh] space-y-5 overflow-y-auto p-6">
+            <div>
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-sara-stone">
+                Nombre de la promoción
               </label>
+              <input className="input" onChange={(e) => setNombre(e.target.value)} placeholder="Ej. Black Friday" />
+            </div>
 
-              <div className="border border-sara-line bg-sara-cream p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-sara-stone">
-                  Vista previa
-                </p>
-                <div className="mt-3 flex items-center justify-between">
-                  <div>
-                    <p className="font-semibold text-sara-ink">
-                      {formulario.nombre || "Nombre de promoción"}
-                    </p>
-                    <p className="mt-1 text-xs text-sara-stone">
-                      {formulario.objetivo || "Productos seleccionados"}
-                    </p>
-                  </div>
-                  <p className="text-2xl font-semibold text-sara-brown">
-                    -{formulario.descuento}%
-                  </p>
-                </div>
+            <div>
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-sara-stone">
+                Tipo de promoción
+              </label>
+              <select className="select w-full" value={tipoPromocionId}
+                onChange={(e) =>
+                  setTipoPromocionId(e.target.value === "" ? "" : Number(e.target.value))
+                }
+                required>
+                <option value="">Selecciona un tipo de promoción</option>
+                {tipoPromociones.map((tp) => (
+                  <option key={tp.id} value={tp.id}>
+                    {tp.nombre}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-sara-stone">
+                Porcentaje de descuento
+              </label>
+              <div className="relative">
+                <input type="number" min="1" max="100" className="input pr-12" placeholder="20" onChange={(e) => setDescuento(e.target.value)} />
+                <span className="absolute right-4 top-2 text-sara-stone">
+                  %
+                </span>
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-sara-line p-6">
-              <button onClick={() => setMostrarFormulario(false)} className="btn-outline">
-                Cancelar
-              </button>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-sara-stone">
+                  Fecha de inicio
+                </label>
+                <input type="date" className="input" onChange={(e) => setFechaInicio(e.target.value)} />
+              </div>
 
-              <button onClick={guardarPromocion} className="btn-primary">
-                {editando !== null ? "Guardar cambios" : "Crear promoción"}
-              </button>
+              <div>
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-sara-stone">
+                  Fecha de finalización
+                </label>
+                <input type="date" min={fechaInicio || undefined} className="input" onChange={(e) => setFechaFin(e.target.value)} />
+              </div>
             </div>
           </div>
-        </div>
-      )}
+
+          {tipoPromocionId === 2 && (
+            <div>
+              <label className="mb-3 mt-2 block text-xs font-semibold uppercase tracking-wider text-sara-stone">
+                Categoria
+              </label>
+
+              <div className="flex items-center justify-center flex-wrap gap-2">
+                {categorias.map((cat) => (
+                  <button key={cat.id} type="button" onClick={() => setCategoriaId((prev) => prev === cat.id ? null : cat.id)}
+                    className={`border px-4 py-2 text-sm transition ${categoriaId === cat.id
+                      ? "border-sara-ink bg-sara-ink text-white"
+                      : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
+                      }`}>
+                    {cat.nombre}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tipoPromocionId === 3 && (
+            <div>
+              <label className="mb-3 block block text-xs font-semibold uppercase tracking-wider text-sara-stone">
+                Productos
+              </label>
+
+              <div className="flex items-center justify-center flex-wrap gap-2">
+                {productos.map((pro) => (
+                  <button key={pro.id} type="button" disabled={pro.id === undefined}
+                    onClick={() => {
+                      if (pro.id === undefined) return;
+
+                      setProductoIds((prev) =>
+                        prev.includes(pro.id!)
+                          ? prev.filter((id) => id !== pro.id)
+                          : [...prev, pro.id!]
+                      );
+                    }}
+                    className={`flex h-10 min-w-10 items-center justify-center border px-3 text-sm transition ${productoIds.includes(pro.id ?? -1)
+                      ? "border-sara-ink bg-sara-ink text-white"
+                      : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
+                      }`}>
+                    {pro.nombre}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tipoPromocionId === 1 && (
+            <div>
+              <label className="mb-3 mt-2 block text-xs font-semibold uppercase tracking-wider text-sara-stone">
+                Colección
+              </label>
+
+              <div className="flex items-center justify-center flex-wrap gap-2">
+                {colecciones.map((col) => (
+                  <button key={col.id} type="button" onClick={() => setColeccionId((prev) => prev === col.id ? null : col.id)}
+                    className={`border px-4 py-2 text-sm transition ${coleccionId === col.id
+                      ? "border-sara-ink bg-sara-ink text-white"
+                      : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
+                      }`}>
+                    {col.titulo}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex justify-end gap-3 border-t border-sara-line pt-5">
+            <button type="button"
+              onClick={() => { setAbrirModal(false) }} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+              Cancelar
+            </button>
+
+            <button type="submit" className="rounded-lg bg-sara-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-sara-brown">
+              Guardar Promoción
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

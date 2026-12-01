@@ -4,11 +4,14 @@ import TituloPanel from '../variables/TituloPanel';
 import { formatPrice } from '../../catalogo/variable/ProductVariable';
 import { formatDate } from '../../../../data/Format';
 import OrderStatusBadge from '../variables/OrderStatusBadge';
-import { useAuth } from '../../../../contexto/AuthContexto';
 import { useOrders } from '../../../../contexto/OrderContexto';
 import { useStore } from '../../../../contexto/TiendaContexto';
+import { useEffect, useState } from 'react';
+import { obtenerPerfil } from '../../../../servicios/auth/UsuarioServicio';
+import type { StatInterfaz } from '../../../../interfaz/global/StatInterfaz';
+import type { ResumenInterfaz } from '../../../../interfaz/paginas/ResumenInterfaz';
 
-function Stat({ tab, value, label, onTabChange }) {
+function Stat({ tab, value, label, onTabChange }: StatInterfaz) {
     return (
         <button type="button" onClick={() => onTabChange(tab)} className="group border border-sara-line px-6 py-6 transition-colors hover:border-sara-ink cursor-pointer">
             <p className="font-display text-5xl">{value}</p>
@@ -20,8 +23,31 @@ function Stat({ tab, value, label, onTabChange }) {
     );
 }
 
-export default function Resumen({ onTabChange }) {
-    const { user } = useAuth();
+export default function Resumen({ onTabChange }: ResumenInterfaz) {
+    const [usuario, setUsuario] = useState<any>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        obtenerPerfil()
+            .then((data) => {
+                setUsuario(data);
+            })
+            .catch((error) => {
+                console.error(error);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
+    }, []);
+
+    if (loading) {
+        return <p>Cargando perfil...</p>;
+    }
+
+    if (!usuario) {
+        return <p>No se pudo cargar el perfil.</p>;
+    }
+
     const { userOrders } = useOrders();
     const { favorites } = useStore();
     const last = userOrders[0];
@@ -31,9 +57,9 @@ export default function Resumen({ onTabChange }) {
             <TituloPanel eyebrow="Resumen" title="Tu cuenta" />
 
             <div className="mt-10 grid gap-5 sm:grid-cols-3">
-                <Stat tab="pedidos" value={userOrders.length} label="Pedidos" onTabChange={onTabChange}/>
-                <Stat tab="favoritos" value={favorites.length} label="Favoritos" onTabChange={onTabChange}/>
-                <Stat tab="direcciones" value={user.addresses?.length ?? 0} label="Direcciones" onTabChange={onTabChange}/>
+                <Stat tab="pedidos" value={userOrders.length} label="Pedidos" onTabChange={onTabChange} />
+                <Stat tab="favoritos" value={favorites.length} label="Favoritos" onTabChange={onTabChange} />
+                <Stat tab="direcciones" value={usuario.addresses?.length ?? 0} label="Direcciones" onTabChange={onTabChange} />
             </div>
 
             <section className="mt-12" aria-label="Último pedido">
@@ -72,20 +98,20 @@ export default function Resumen({ onTabChange }) {
                     <div>
                         <dt className="text-[11px] text-sara-stone">Nombre</dt>
                         <dd>
-                            {user.name} {user.lastName}
+                            {usuario.nombre} {usuario.apellido}
                         </dd>
                     </div>
                     <div>
                         <dt className="text-[11px] text-sara-stone">Correo</dt>
-                        <dd>{user.email}</dd>
+                        <dd>{usuario.username}</dd>
                     </div>
                     <div>
                         <dt className="text-[11px] text-sara-stone">Celular</dt>
-                        <dd>{user.phone}</dd>
+                        <dd>{usuario.celular}</dd>
                     </div>
                     <div>
                         <dt className="text-[11px] text-sara-stone">DNI</dt>
-                        <dd>{user.doc || '—'}</dd>
+                        <dd>{usuario.dni || '—'}</dd>
                     </div>
                 </dl>
             </section>

@@ -2,15 +2,16 @@ import { createContext, useCallback, useContext, useEffect, useMemo } from 'reac
 import useLocalStorage from '../hook/LocalStorage';
 import { useStore } from './TiendaContexto';
 import { useAuth } from './AuthContexto';
-import { computeTotals } from '../paginas/Carro/variables/CarroVariable.';
+import { computeTotals } from '../paginas/usuario/Carro/variables/CarroVariable.';
 import { CANCELABLE, STATUS_FLOW } from '../data/DatosCuenta';
+import type { OrdersProviderInterfaz } from '../interfaz/global/OrdersProviderInterfaz';
 
 // Pedidos (compras y reservas con carrito), invitados o con cuenta.
 const OrderContexto = createContext(null);
 
-const sameEmail = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const sameEmail = (a: any, b: any) => a?.trim().toLowerCase() === b?.trim().toLowerCase();
 
-export function OrdersProvider({ children }) {
+export function OrdersProvider({ children }: OrdersProviderInterfaz) {
   const [orders, setOrders] = useLocalStorage('sara:orders', []);
   const { takeStock, returnStock } = useStore();
   const { user } = useAuth();
@@ -19,9 +20,9 @@ export function OrdersProvider({ children }) {
   // (En producción esto exige verificar el correo antes de vincular.)
   useEffect(() => {
     if (!user) return;
-    const claimable = (o) => !o.userId && sameEmail(o.contact.email, user.email);
-    setOrders((prev) =>
-      prev.some(claimable) ? prev.map((o) => (claimable(o) ? { ...o, userId: user.id } : o)) : prev
+    const claimable = (o: any) => !o.userId && sameEmail(o.contact.email, user.email);
+    setOrders((prev: any) =>
+      prev.some(claimable) ? prev.map((o: any) => (claimable(o) ? { ...o, userId: user.id } : o)) : prev
     );
   }, [user, setOrders]);
 
@@ -74,7 +75,7 @@ export function OrdersProvider({ children }) {
   const findOrder = useCallback(
     (code, email) =>
       orders.find(
-        (o) => o.code.toLowerCase() === code.trim().toLowerCase() && sameEmail(o.contact.email, email)
+        (o) => o.code.toLowerCase() === code?.trim().toLowerCase() && sameEmail(o.contact.email, email)
       ) ?? null,
     [orders]
   );

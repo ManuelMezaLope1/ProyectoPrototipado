@@ -1,5 +1,8 @@
+import type { FormMessageInterfaz } from "../../../../interfaz/global/FormMessageInterfaz";
+import type { TituloPanelInterfaz } from "../../../../interfaz/global/TituloPanelInterfaz";
+
 // Encabezado común de cada sección del panel del cliente.
-export default function TituloPanel({ eyebrow, title, children }) {
+export default function TituloPanel({ eyebrow, title, children }: TituloPanelInterfaz) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4 border-b border-sara-line pb-8">
       <div>
@@ -12,7 +15,7 @@ export default function TituloPanel({ eyebrow, title, children }) {
 }
 
 // Mensaje de confirmación o error de un formulario.
-export function FormMessage({ message }) {
+export function FormMessage({ message }: FormMessageInterfaz) {
   if (!message) return null;
   return (
     <p

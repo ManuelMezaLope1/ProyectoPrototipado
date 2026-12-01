@@ -10,13 +10,7 @@ interface ModalProps {
     maxWidth?: string;
 }
 
-export default function Modal({
-    abierto,
-    onCerrar,
-    titulo,
-    children,
-    maxWidth = 'max-w-lg',
-}: ModalProps) {
+export default function Modal({ abierto, onCerrar, titulo, children, maxWidth = 'max-w-lg' }: ModalProps) {
 
     useEffect(() => {
         if (!abierto) return;

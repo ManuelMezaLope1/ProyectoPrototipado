@@ -71,7 +71,7 @@ export default function HistorialesDashboard({
                         <button
                             key={opcion.id}
                             onClick={() => setSeccion(opcion.id)}
-                            className={`flex items-center gap-3 px-5 py-3 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${activo
+                            className={`flex items-center gap-3 px-5 py-3 text-xs font-semibold uppercase tracking-wider transition-colors ${activo
                                 ? "bg-sara-ink text-white"
                                 : "border border-sara-line text-sara-stone hover:bg-sara-sand"
                                 }`}

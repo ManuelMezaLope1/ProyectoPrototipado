@@ -7,7 +7,7 @@ import { useStore } from "../../../contexto/TiendaContexto";
 import { useCart } from "../../../contexto/CarroContexto";
 import { useAuth } from "../../../contexto/AuthContexto";
 
-export default function Header() {
+export default function Header(isAdmin = false) {
     const [open, setOpen] = useState(false);
     const { favorites } = useStore();
     const { count } = useCart();
@@ -25,6 +25,10 @@ export default function Header() {
                 <Link to={"colecciones"}>Colecciones</Link>
                 <Link to={"promociones"}>Promociones</Link>
                 <Link to={"nosotros"}>Nuestra Tienda</Link>
+
+                {isAdmin && (
+                    <Link to={"dashboard"}>Dashboard</Link>
+                )}
 
                 <div className="ml-auto flex items-center gap-4 sm:gap-5 lg:ml-6">
                     <Link to={"favoritos"} className="relative" aria-label={`Favoritos (${favorites.length})`}>

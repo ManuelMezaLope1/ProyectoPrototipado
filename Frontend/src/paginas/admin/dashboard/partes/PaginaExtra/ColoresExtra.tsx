@@ -1,74 +1,172 @@
 
-import { useState } from "react";
-import { COLORS } from "../../../../usuario/catalogo/variable/ProductVariable";
-
-interface Color {
-  id: string;
-  label: string;
-  hex: string;
-}
+import { useEffect, useState } from "react";
+import type { ColorInterfaz } from "../../../../../servicios/colores/interfaz/ColorInterfaz";
+import { actualizarColor, eliminarColorApi, obtenerColores, registrarColor } from "../../../../../servicios/colores/ColorServicio";
+import Swal from "sweetalert2";
 
 export default function ColoresExtra() {
-  const [colores, setColores] = useState(COLORS);
+  const [colores, setColores] = useState<ColorInterfaz[]>([]);
   const [nombre, setNombre] = useState("");
-  const [hex, setHex] = useState("#000000");
-  const [editId, setEditId] = useState<string | null>(null);
+  const [hex, setHex] = useState("");
+  const [id, setId] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [guardando, setGuardando] = useState(false);
 
-  const guardarColor = (e: React.FormEvent) => {
+  useEffect(() => {
+    obtenerColores()
+      .then((data) => {
+        setColores(data);
+      })
+      .catch((error) => {
+        console.error('Error al obtener los colores:', error);
+        Swal.fire({
+          title: "Oops...",
+          icon: "warning",
+          text: "No se pudieron cargar los colores."
+        });
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  const limpiarFormulario = () => {
+    setNombre('');
+    setHex('');
+    setId(null);
+  };
+
+  const guardarColor = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!nombre.trim() || !/^#[0-9A-Fa-f]{6}$/.test(hex)) {
-      alert("Ingresa un nombre y un código HEX válido.");
+      Swal.fire({
+        title: "Oops...",
+        icon: "warning",
+        text: "Ingresa un nombre y un código HEX válido."
+      });
       return;
     }
 
-    const id = editId || nombre
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/\s+/g, "-");
+    const datosExiste = colores.some(
+      (col) =>
+        col.nombre.trim().toLowerCase() === nombre.trim().toLowerCase()
+    ) || colores.some(
+      (col) =>
+        col.hex.trim().toLowerCase() === hex.trim().toLowerCase()
+    );
 
-    if (editId) {
-      setColores((prev) =>
-        prev.map((color) =>
-          color.id === editId
-            ? { id, label: nombre, hex }
-            : color
-        )
-      );
-    } else {
-      if (colores.some((c) => c.id === id)) {
-        alert("Este color ya existe.");
-        return;
+    setGuardando(true);
+
+    try {
+      if (id !== null) {
+        const colorActualizado = await actualizarColor(id, {
+          nombre: nombre.trim(),
+          hex: hex.trim(),
+        });
+
+        setColores(prev =>
+          prev.map(cat =>
+            cat.id === id ? colorActualizado : cat
+          )
+        );
+
+        Swal.fire({
+          title: "Felicidades",
+          icon: "success",
+          text: "Se actualizó el color.",
+          timer: 1000
+        });
+      } else {
+        if (datosExiste) {
+          Swal.fire({
+            title: "Color duplicado",
+            text: "Ya existe un color con ese nombre o código hex.",
+            icon: "warning",
+          });
+          return;
+        } else {
+          const nuevoColor = await registrarColor({
+            nombre: nombre.trim(),
+            hex: hex.trim(),
+          });
+
+          setColores(prev => [...prev, nuevoColor]);
+
+          Swal.fire({
+            title: "Felicidades",
+            icon: "success",
+            text: "Se registró un nuevo color.",
+            timer: 1000
+          });
+        }
       }
 
-      setColores((prev) => [
-        ...prev,
-        { id, label: nombre, hex },
-      ]);
+      limpiarFormulario();
+    } catch (error) {
+      Swal.fire({
+        title: "Oops...",
+        icon: "error",
+        text: "Error al registrar el color:" + error,
+        timer: 1000
+      });
+
+      alert(
+        error instanceof Error
+          ? error.message
+          : 'No se pudo registrar el color.'
+      );
+    } finally {
+      setGuardando(false);
     }
-
-    limpiar();
   };
 
-  const editar = (color: Color) => {
-    setNombre(color.label);
+  const editarColor = (color: ColorInterfaz) => {
+    setNombre(color.nombre);
     setHex(color.hex);
-    setEditId(color.id);
+    setId(color.id);
   };
 
-  const eliminar = (id: string) => {
-    if (!confirm("¿Deseas eliminar este color?")) return;
+  const eliminarColor = (id: number) => {
+    Swal.fire({
+      title: "¿Está seguro?",
+      icon: "warning",
+      text: "¿Deseas eliminar este color?",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Estoy seguro"
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await eliminarColorApi(id);
 
-    setColores((prev) => prev.filter((c) => c.id !== id));
+          setColores(prev =>
+            prev.filter(cat => cat.id !== id)
+          );
 
-    if (editId === id) limpiar();
-  };
+          if (id === id) {
+            limpiarFormulario();
+          }
 
-  const limpiar = () => {
-    setNombre("");
-    setHex("#000000");
-    setEditId(null);
+          Swal.fire({
+            title: "Felicidades",
+            icon: "success",
+            text: "Se eliminó el color.",
+            timer: 1000
+          });
+        } catch (error) {
+          console.error(error);
+          Swal.fire({
+            title: 'Error',
+            icon: 'error',
+            text: error instanceof Error
+              ? error.message
+              : 'No se pudo eliminar el color.',
+          });
+        }
+      }
+    });
   };
 
   return (
@@ -90,13 +188,7 @@ export default function ColoresExtra() {
           <label className="mb-2 block text-xs font-semibold uppercase">
             Nombre del color
           </label>
-          <input
-            className="input"
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            placeholder="Ej. Azul"
-            required
-          />
+          <input className="input" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej. Azul" required />
         </div>
 
         <div>
@@ -104,33 +196,22 @@ export default function ColoresExtra() {
             Código HEX
           </label>
           <div className="flex gap-2">
-            <input
-              type="color"
-              value={hex}
-              onChange={(e) => setHex(e.target.value)}
-              className="h-10 w-12 cursor-pointer border border-sara-line"
-            />
-            <input
-              className="input"
-              value={hex}
-              onChange={(e) => setHex(e.target.value)}
-              placeholder="#000000"
-              required
-            />
+            <input type="color" value={hex} onChange={(e) => setHex(e.target.value)} className="h-10 w-12 cursor-pointer border border-sara-line" />
+            <input className="input" value={hex} onChange={(e) => setHex(e.target.value)} placeholder="#000000" required />
           </div>
         </div>
 
         <div className="flex items-end gap-2">
           <button type="submit" className="btn-primary flex-1">
-            {editId ? "Guardar cambios" : "Agregar color"}
+            {guardando
+              ? 'Guardando...'
+              : id
+                ? 'Guardar cambios'
+                : 'Agregar'}
           </button>
 
-          {editId && (
-            <button
-              type="button"
-              onClick={limpiar}
-              className="btn-outline"
-            >
+          {id && (
+            <button type="button" onClick={limpiarFormulario} className="btn-outline">
               Cancelar
             </button>
           )}
@@ -139,40 +220,57 @@ export default function ColoresExtra() {
 
       {/* Listado de colores */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {colores.map((color) => (
-          <div
-            key={color.id}
-            className="flex items-center gap-4 border border-sara-line bg-white p-4"
-          >
-            <div
-              className="h-14 w-14 shrink-0 border border-sara-line"
-              style={{ backgroundColor: color.hex }}
-            />
+        {loading ? (
+          <div className="flex flex-col items-center justify-center gap-3 py-14">
+            <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-sara-line border-t-sara-ink" />
+            <p className="text-sm font-medium text-sara-stone">
+              Cargando colores...
+            </p>
+            <span className="text-xs text-sara-stone/70">
+              Estamos preparando la información
+            </span>
+          </div>
+        ) : colores.length === 0 ? (
+          <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-sara-cream">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-sara-stone" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 8h6M9 12h6M9 16h3" />
+              </svg>
+            </div>
 
-            <div className="min-w-0 flex-1">
-              <p className="font-medium">{color.label}</p>
-              <p className="text-xs text-sara-stone">{color.hex}</p>
+            <h3 className="text-sm font-semibold text-sara-ink">
+              No hay colores registrados
+            </h3>
 
-              <div className="mt-2 flex gap-3 text-xs">
-                <button
-                  onClick={() => editar(color)}
-                  className="text-sara-brown hover:underline"
-                >
-                  Editar
-                </button>
+            <p className="mt-1 max-w-xs text-sm leading-relaxed text-sara-stone">
+              Todavía no tienes colores disponibles. Los colores que registres
+              aparecerán aquí.
+            </p>
+          </div>
+        ) : (
+          colores.map((color) => (
+            <div key={color.id} className="flex items-center gap-4 border border-sara-line bg-white p-4">
+              <div className="h-14 w-14 shrink-0 border border-sara-line" style={{ backgroundColor: color.hex }} />
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">{color.nombre}</p>
+                <p className="text-xs text-sara-stone">{color.hex}</p>
 
-                <button
-                  onClick={() => eliminar(color.id)}
-                  className="text-red-600 hover:underline"
-                >
-                  Eliminar
-                </button>
+                <div className="mt-2 flex gap-3 text-xs">
+                  <button onClick={() => editarColor(color)} className="text-sara-brown hover:underline">
+                    Editar
+                  </button>
+
+                  <button onClick={() => eliminarColor(color.id)} className="text-red-600 hover:underline">
+                    Eliminar
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))
 
+        )}
+      </div>
     </div>
   );
 }

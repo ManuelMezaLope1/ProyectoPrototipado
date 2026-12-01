@@ -1,10 +1,31 @@
 import { Link } from "react-router";
-import { COLLECTIONS, COLLECTIONS_INTRO } from "../variable/CollectionVariable";
-import CollectionFeature from "../variable/ColeccionFeature";
+import { COLLECTIONS_INTRO } from "../variable/CollectionVariable";
+import { useEffect, useState } from "react";
+import type { ColeccionInterfaz } from "../../../../servicios/colecciones/interfaz/ColeccionInterfaz";
+import { obtenerColeccion } from "../../../../servicios/colecciones/ColeccionServicio";
+import ColectionFeature from "../variable/ColeccionFeature";
 
 export default function HeaderColeccion() {
-    const featured = COLLECTIONS.find((c) => c.featured);
-    
+    const [colecciones, setColecciones] = useState<ColeccionInterfaz[]>([]);
+
+    useEffect(() => {
+        async function cargarDatos() {
+            try {
+                const [dataColecciones] = await Promise.all([
+                    obtenerColeccion(),
+                ]);
+
+                setColecciones(dataColecciones);
+                const coleccion = colecciones[0];
+                console.log(coleccion)
+            } catch (error) {
+                console.error("Error al cargar datos:", error);
+            }
+        }
+
+        cargarDatos();
+    }, []);
+
     return (
         <>
             <div className="page-container">
@@ -16,7 +37,6 @@ export default function HeaderColeccion() {
                     <span className="font-medium text-sara-ink">Colecciones</span>
                 </nav>
 
-                {/* Cabecera centrada */}
                 <header className="mx-auto mt-14 max-w-[900px] text-center">
                     <span className="eyebrow">{COLLECTIONS_INTRO.eyebrow}</span>
                     <h1 className="mt-6 text-5xl tracking-[-0.03em] md:text-7xl">{COLLECTIONS_INTRO.title}</h1>
@@ -25,10 +45,9 @@ export default function HeaderColeccion() {
                     </p>
                 </header>
 
-                {/* Colección destacada */}
-                {featured && (
+                {colecciones && (
                     <div className="mt-16 md:mt-20">
-                        <CollectionFeature collection={featured} />
+                        <ColectionFeature collection={colecciones} />
                     </div>
                 )}
             </div>

@@ -1,12 +1,13 @@
 
 import { useState } from "react";
-import { Tags, Palette, Ruler } from "lucide-react";
+import { Tags, Palette, Ruler, Image } from "lucide-react";
 import CategoriasExtra from "./PaginaExtra/CategoriasExtra";
 import TallasExtra from "./PaginaExtra/TallasExtra";
 import ColoresExtra from "./PaginaExtra/ColoresExtra";
 import ColeccionesExtra from "./PaginaExtra/ColeccionesExtra";
+import ImagenesExtra from "./PaginaExtra/ImagenesExtra";
 
-type Seccion = "categorias" | "colecciones" | "colores" | "tallas";
+type Seccion = "categorias" | "colecciones" | "colores" | "tallas" | "imagenes";
 
 export default function Extra() {
   const [seccion, setSeccion] = useState<Seccion>("categorias");
@@ -35,6 +36,12 @@ export default function Extra() {
       nombre: "Tallas",
       icono: Ruler,
       descripcion: "Administra las tallas disponibles",
+    },
+    {
+      id: "imagenes",
+      nombre: "Imágenes",
+      icono: Image,
+      descripcion: "Administra las imágenes disponibles",
     }
   ] as const;
 
@@ -56,9 +63,7 @@ export default function Extra() {
           const activo = seccion === opcion.id;
 
           return (
-            <button
-              key={opcion.id}
-              onClick={() => setSeccion(opcion.id)}
+            <button key={opcion.id} onClick={() => setSeccion(opcion.id)}
               className={`flex items-center gap-3 px-5 py-3 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
                 activo
                   ? "bg-sara-ink text-white"
@@ -78,6 +83,7 @@ export default function Extra() {
         {seccion === "colecciones" && <ColeccionesExtra />}
         {seccion === "colores" && <ColoresExtra />}
         {seccion === "tallas" && <TallasExtra />}
+        {seccion === 'imagenes' && <ImagenesExtra />}
       </div>
 
     </div>
