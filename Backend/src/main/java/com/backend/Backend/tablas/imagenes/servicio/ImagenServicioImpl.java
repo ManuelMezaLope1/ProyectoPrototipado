@@ -11,11 +11,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.backend.Backend.tablas.imagenes.dto.ImagenRespuestaDto;
 import com.backend.Backend.tablas.imagenes.entidad.Imagen;
 import com.backend.Backend.tablas.imagenes.repositorio.ImagenRepositorio;
 
 import java.io.IOException;
-
 
 @Service
 public class ImagenServicioImpl {
@@ -28,8 +28,15 @@ public class ImagenServicioImpl {
         this.repositorio = repositorio;
     }
 
-    public List<Imagen> listar() {
-        return repositorio.findAll();
+    public List<ImagenRespuestaDto> listar() {
+        return repositorio.findAll().stream()
+                .map(imagen -> new ImagenRespuestaDto(
+                        imagen.getId(),
+                        imagen.getNombre(),
+                        imagen.getUrl(),
+                        imagen.getTipo(),
+                        imagen.getFechaRegistro()))
+                .toList();
     }
 
     public Imagen registrar(String nombre, String tipo, MultipartFile archivo) {
@@ -120,12 +127,10 @@ public class ImagenServicioImpl {
                 "image/jpg",
                 "image/png",
                 "image/webp",
-                "image/gif"
-        ).contains(tipo)) {
+                "image/gif").contains(tipo)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Formato de imagen no permitido"
-            );
+                    "Formato de imagen no permitido");
         }
     }
 
@@ -149,8 +154,7 @@ public class ImagenServicioImpl {
         try {
             Path directorio = Paths.get(uploadDir).toAbsolutePath().normalize();
             Path archivo = directorio.resolve(
-                    url.substring("/uploads/".length())
-            ).normalize();
+                    url.substring("/uploads/".length())).normalize();
 
             if (archivo.startsWith(directorio)) {
                 Files.deleteIfExists(archivo);
@@ -159,8 +163,7 @@ public class ImagenServicioImpl {
         } catch (IOException e) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
-                    "No se pudo eliminar el archivo de imagen"
-            );
+                    "No se pudo eliminar el archivo de imagen");
         }
     }
 }

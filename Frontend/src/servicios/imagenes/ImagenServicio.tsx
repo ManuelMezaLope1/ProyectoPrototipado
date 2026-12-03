@@ -38,11 +38,7 @@ export async function obtenerImagenes() {
     return response.json();
 }
 
-export async function registrarImagen(
-    nombre: string,
-    tipo: string,
-    archivo: File
-) {
+export async function registrarImagen( nombre: string, tipo: string, archivo: File) {
     const formData = new FormData();
 
     formData.append('nombre', nombre);

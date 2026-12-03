@@ -2,8 +2,7 @@ package com.backend.Backend.tablas.categorias.entidad;
 
 import java.util.List;
 
-import com.backend.Backend.tablas.intermediarias.productoCategoria.entidad.PromocionCategoria;
-import com.backend.Backend.tablas.intermediarias.productoTalla.entidad.ProductoTalla;
+import com.backend.Backend.tablas.intermediarias.promocionCategoria.entidad.PromocionCategoria;
 import com.backend.Backend.tablas.productos.entidad.Producto;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 

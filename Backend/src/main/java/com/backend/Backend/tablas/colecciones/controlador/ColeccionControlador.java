@@ -15,15 +15,16 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.backend.Backend.tablas.colecciones.dto.ColeccionDto;
+import com.backend.Backend.tablas.colecciones.dto.ColeccionRespuestaDto;
 import com.backend.Backend.tablas.colecciones.entidad.Coleccion;
-import com.backend.Backend.tablas.colecciones.servicio.ColeccionServicio;
+import com.backend.Backend.tablas.colecciones.servicio.ColeccionServicioImpl;
 
 @RestController
 @RequestMapping("/api/v1/public")
 public class ColeccionControlador {
-    private final ColeccionServicio coleccionServicio;
+    private final ColeccionServicioImpl coleccionServicio;
 
-    public ColeccionControlador(ColeccionServicio coleccionServicio){
+    public ColeccionControlador(ColeccionServicioImpl coleccionServicio){
         this.coleccionServicio=coleccionServicio;
     }
 
@@ -34,7 +35,7 @@ public class ColeccionControlador {
     */
 
     @GetMapping("/colecciones")
-    public List<Coleccion> listarTodasLasColecciones() {
+    public List<ColeccionRespuestaDto> listarTodasLasColecciones() {
         return coleccionServicio.listarTodasLasColecciones();
     }
 

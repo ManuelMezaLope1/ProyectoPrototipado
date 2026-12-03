@@ -3,7 +3,7 @@ package com.backend.Backend.tablas.promociones.entidad;
 import java.time.LocalDate;
 import java.util.List;
 
-import com.backend.Backend.tablas.intermediarias.productoCategoria.entidad.PromocionCategoria;
+import com.backend.Backend.tablas.intermediarias.promocionCategoria.entidad.PromocionCategoria;
 import com.backend.Backend.tablas.intermediarias.promocionColeccion.entidad.PromocionColeccion;
 import com.backend.Backend.tablas.intermediarias.promocionProducto.entidad.PromocionProducto;
 import com.backend.Backend.tablas.tipoPromociones.entidad.TipoPromocion;

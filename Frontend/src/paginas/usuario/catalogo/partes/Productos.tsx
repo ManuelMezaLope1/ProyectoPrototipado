@@ -15,7 +15,7 @@ export default function Productos({ items, className = '', isAdmin = false, elim
         <>
             <section aria-label="Productos">
                 <div className={`grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3 ${className}`}>
-                    {items.map((product) => (
+                    {items?.map((product) => (
                         <ProductCard key={product.id} product={product} isAdmin={isAdmin} eliminarProducto={eliminarProducto} editarProducto={editarProducto} verDetalles={verDetalles} />
                     ))}
                 </div>

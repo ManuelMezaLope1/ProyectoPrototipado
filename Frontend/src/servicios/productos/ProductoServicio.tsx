@@ -1,4 +1,4 @@
-import type { ProductoCompleto, ProductoInterfaz, ProductoRequest } from "./interfaz/ProductoInterfaz";
+import type { CantidadRequest, ProductoCompleto, ProductoInterfaz, ProductoRequest } from "./interfaz/ProductoInterfaz";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -44,6 +44,27 @@ export async function registrarProducto(producto: ProductoRequest): Promise<Prod
     }
 
     const productoRegistrado: ProductoInterfaz = await response.json();
+
+    const responseColores = await fetch(
+        `${API_URL}/api/v1/public/producto-colores`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(
+                producto.productoColorIds.map((colorId) => ({
+                    productoId: productoRegistrado.id,
+                    colorId: colorId,
+                }))
+            ),
+        }
+    );
+
+    if (!responseColores.ok) {
+        const mensaje = await responseColores.text();
+        throw new Error(mensaje || "No se pudieron registrar los colores.");
+    }
 
     const responseImagenes = await fetch(
         `${API_URL}/api/v1/public/producto-imagenes`,
@@ -102,6 +123,27 @@ export async function actualizarProductoApi(id: number, producto: ProductoReques
 
     const productoActualizado: ProductoInterfaz = await response.json();
 
+    const responseColores = await fetch(
+        `${API_URL}/api/v1/public/producto-colores`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(
+                producto.productoColorIds.map((colorId) => ({
+                    productoId: productoActualizado.id,
+                    colorId: colorId,
+                }))
+            ),
+        }
+    );
+
+    if (!responseColores.ok) {
+        const mensaje = await responseColores.text();
+        throw new Error(mensaje || "No se pudieron registrar los colores.");
+    }
+
     const responseImagenes = await fetch(
         `${API_URL}/api/v1/public/producto-imagenes`,
         {
@@ -146,28 +188,48 @@ export async function actualizarProductoApi(id: number, producto: ProductoReques
     return productoActualizado;
 }
 
+export async function actualizarCantidadProducto(id: number, cantidad: CantidadRequest): Promise<ProductoInterfaz> {
+    const response = await fetch(`${API_URL}/api/v1/public/productos-cantidad/${id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(cantidad),
+    });
+
+    return response.json();
+}
+
 export async function eliminarProductoApi(id: number): Promise<void> {
-    const response = await fetch(`${API_URL}/api/v1/public/productos-imagenes/${id}`, {
+    const responseColores = await fetch(`${API_URL}/api/v1/public/productos-colores/${id}`, {
         method: 'DELETE',
     });
 
-    const responseUno = await fetch(`${API_URL}/api/v1/public/productos-tallas/${id}`, {
+    const responseImagenes = await fetch(`${API_URL}/api/v1/public/productos-imagenes/${id}`, {
         method: 'DELETE',
     });
 
-    const responseDos = await fetch(`${API_URL}/api/v1/public/productos/${id}`, {
+    const responseTallas = await fetch(`${API_URL}/api/v1/public/productos-tallas/${id}`, {
         method: 'DELETE',
     });
 
-    if (!response.ok) {
+    const response = await fetch(`${API_URL}/api/v1/public/productos/${id}`, {
+        method: 'DELETE',
+    });
+
+    if (!responseColores.ok) {
+        throw new Error('No se pudo eliminar los colores del producto.');
+    }
+
+    if (!responseImagenes.ok) {
         throw new Error('No se pudo eliminar las imágenes del producto.');
     }
 
-    if (!responseUno.ok) {
+    if (!responseTallas.ok) {
         throw new Error('No se pudo eliminar las tallas del producto.');
     }
 
-    if (!responseDos.ok) {
+    if (!response.ok) {
         throw new Error('No se pudo eliminar el producto.');
     }
 }

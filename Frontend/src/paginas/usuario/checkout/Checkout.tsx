@@ -12,13 +12,13 @@ import OrderTotals from '../Carro/variables/OrderTotal';
 
 const EMPTY_CARD = { number: '', name: '', expiry: '', cvv: '' };
 
-interface Componentes{
-    number: any;
-    title: any;
-    state: any;
-    summary: any;
-    onEdit: any;
-    children: any;
+interface Componentes {
+  number: any;
+  title: any;
+  state: any;
+  summary: any;
+  onEdit: any;
+  children: any;
 }
 
 function StepSection({ number, title, state, summary, onEdit, children }: Componentes) {
@@ -27,9 +27,8 @@ function StepSection({ number, title, state, summary, onEdit, children }: Compon
     <section className="border-b border-sara-line py-8 first:pt-0" aria-label={title}>
       <header className="flex items-center gap-4">
         <span
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[12px] font-semibold ${
-            state === 'todo' ? 'border-sara-line text-sara-stone' : 'border-sara-ink bg-sara-ink text-white'
-          }`}
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[12px] font-semibold ${state === 'todo' ? 'border-sara-line text-sara-stone' : 'border-sara-ink bg-sara-ink text-white'
+            }`}
         >
           {number}
         </span>

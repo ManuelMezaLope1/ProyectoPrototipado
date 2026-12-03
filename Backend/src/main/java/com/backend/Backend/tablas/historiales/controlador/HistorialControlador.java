@@ -12,9 +12,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.backend.Backend.tablas.historiales.dto.DetallesProductosDto;
 import com.backend.Backend.tablas.historiales.dto.HistorialEntradaDto;
+import com.backend.Backend.tablas.historiales.dto.HistorialSalidaDto;
 import com.backend.Backend.tablas.historiales.dto.ProductoCategoriaDto;
 import com.backend.Backend.tablas.historiales.entidad.Historial;
 import com.backend.Backend.tablas.historiales.entidad.HistorialEntrada;
+import com.backend.Backend.tablas.historiales.entidad.HistorialSalida;
 import com.backend.Backend.tablas.historiales.servicio.HistorialServicioImpl;
 
 @RestController
@@ -67,6 +69,14 @@ public class HistorialControlador {
     public ResponseEntity<?> guardarEntradaLote(@RequestBody List<HistorialEntradaDto> relaciones) {
 
         List<HistorialEntrada> respuesta = historialServicio.guardarEntradaLote(relaciones);
+
+        return ResponseEntity.ok(respuesta);
+    }
+
+    @PostMapping("/public/historial-salida-lote")
+    public ResponseEntity<?> guardarSalidaLote(@RequestBody List<HistorialSalidaDto> relaciones) {
+
+        List<HistorialSalida> respuesta = historialServicio.guardarSalidaLote(relaciones);
 
         return ResponseEntity.ok(respuesta);
     }

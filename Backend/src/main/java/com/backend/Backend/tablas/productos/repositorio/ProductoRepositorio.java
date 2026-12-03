@@ -16,13 +16,18 @@ public interface ProductoRepositorio extends JpaRepository<Producto, Long> {
                 GROUP_CONCAT(DISTINCT t.id ORDER BY t.id SEPARATOR ', ') AS tallasIds,
                 GROUP_CONCAT(DISTINCT t.talla ORDER BY t.id SEPARATOR ', ') AS tallas,
                 GROUP_CONCAT(DISTINCT i.id ORDER BY i.id SEPARATOR ', ') AS imagenesIds,
-                GROUP_CONCAT(DISTINCT i.url ORDER BY i.id SEPARATOR ', ') AS imagenes FROM productos p
+                GROUP_CONCAT(DISTINCT i.url ORDER BY i.id SEPARATOR ', ') AS imagenes,
+                GROUP_CONCAT(DISTINCT col.id ORDER BY col.id SEPARATOR ', ') AS coloresIds,
+                GROUP_CONCAT(DISTINCT col.nombre ORDER BY col.id SEPARATOR ', ') AS colores,
+                GROUP_CONCAT(DISTINCT col.hex ORDER BY col.id SEPARATOR ', ') AS hexs FROM productos p
             LEFT JOIN categorias c ON c.id = p.categoria_id
             LEFT JOIN colecciones co ON co.id = p.coleccion_id
             LEFT JOIN producto_talla pt ON pt.producto_id = p.id
             LEFT JOIN tallas t ON t.id = pt.talla_id
             LEFT JOIN producto_imagen pi ON pi.producto_id = p.id
             LEFT JOIN imagenes i ON i.id = pi.imagen_id
+            LEFT JOIN producto_color po ON po.producto_id = p.id
+            LEFT JOIN colores col ON col.id = po.color_id
             GROUP BY p.id, p.nombre, c.nombre, p.cantidad, p.descripcion, p.precio_compra, p.precio_venta, co.titulo, p.material;
                                 """, nativeQuery = true)
     List<ProductoCompletoDto> obtenerTodosLosProductos();
@@ -33,13 +38,18 @@ public interface ProductoRepositorio extends JpaRepository<Producto, Long> {
                 GROUP_CONCAT(DISTINCT t.id ORDER BY t.id SEPARATOR ', ') AS tallasIds,
                 GROUP_CONCAT(DISTINCT t.talla ORDER BY t.id SEPARATOR ', ') AS tallas,
                 GROUP_CONCAT(DISTINCT i.id ORDER BY i.id SEPARATOR ', ') AS imagenesIds,
-                GROUP_CONCAT(DISTINCT i.url ORDER BY i.id SEPARATOR ', ') AS imagenes FROM productos p
+                GROUP_CONCAT(DISTINCT i.url ORDER BY i.id SEPARATOR ', ') AS imagenes,
+                GROUP_CONCAT(DISTINCT col.id ORDER BY col.id SEPARATOR ', ') AS coloresIds,
+                GROUP_CONCAT(DISTINCT col.nombre ORDER BY col.id SEPARATOR ', ') AS colores,
+                GROUP_CONCAT(DISTINCT col.hex ORDER BY col.id SEPARATOR ', ') AS hexs FROM productos p
             LEFT JOIN categorias c ON c.id = p.categoria_id
             LEFT JOIN colecciones co ON co.id = p.coleccion_id
             LEFT JOIN producto_talla pt ON pt.producto_id = p.id
             LEFT JOIN tallas t ON t.id = pt.talla_id
             LEFT JOIN producto_imagen pi ON pi.producto_id = p.id
             LEFT JOIN imagenes i ON i.id = pi.imagen_id
+            LEFT JOIN producto_color po ON po.producto_id = p.id
+            LEFT JOIN colores col ON col.id = po.color_id
             WHERE p.id=:id
             GROUP BY p.id, p.nombre, c.nombre, p.cantidad, p.descripcion, p.precio_compra, p.precio_venta, co.titulo, p.material;
                                 """, nativeQuery = true)

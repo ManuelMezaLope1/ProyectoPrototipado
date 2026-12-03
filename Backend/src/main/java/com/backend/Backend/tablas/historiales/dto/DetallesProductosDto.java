@@ -5,12 +5,14 @@ public class DetallesProductosDto {
     private String nombre;
     private String imagenes;
     private Double precioCompra;
-    
-    public DetallesProductosDto(Long productoId, String nombre, String imagenes,Double precioCompra) {
+    private Integer cantidadActual;
+
+    public DetallesProductosDto(Long productoId, String nombre, String imagenes, Double precioCompra, Integer cantidadActual) {
         this.productoId = productoId;
         this.nombre = nombre;
         this.imagenes = imagenes;
         this.precioCompra = precioCompra;
+        this.cantidadActual = cantidadActual;
     }
 
     public Long getProductoId() {
@@ -43,5 +45,13 @@ public class DetallesProductosDto {
 
     public void setPrecioCompra(Double precioCompra) {
         this.precioCompra = precioCompra;
-    }   
+    }
+
+    public Integer getCantidadActual() {
+        return cantidadActual;
+    }
+
+    public void setCantidadActual(Integer cantidadActual) {
+        this.cantidadActual = cantidadActual;
+    }
 }

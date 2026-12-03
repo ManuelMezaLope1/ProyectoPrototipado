@@ -115,11 +115,7 @@ export function clearSession() {
   sessionStorage.removeItem('sara_token');
 }
 
-// Peticiones autenticadas
-export async function fetchAuth(
-  endpoint: string,
-  options: RequestInit = {}
-) {
+export async function fetchAuth(endpoint: string, options: RequestInit = {}) {
   const token = getToken();
 
   const headers = new Headers(options.headers);

@@ -13,7 +13,6 @@ export default function Footer() {
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <div className="inline-block">
-              {/* Prueba de subida en la rama arturo */}
               <LogoFooter link={false} imgClassName="h-[140px] w-auto" />
             </div>
             <p className="mt-6 text-[13px]">{STORE_INFO.description}</p>

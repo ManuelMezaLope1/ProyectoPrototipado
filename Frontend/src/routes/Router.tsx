@@ -7,7 +7,6 @@ import Promocion from "../paginas/usuario/promocion/Promocion";
 import Nosotros from "../paginas/usuario/nosotros/Nosotros";
 import Favoritos from "../paginas/usuario/favorito/Favoritos";
 import Carro from "../paginas/usuario/Carro/Carro";
-import DetallesProducto from "../paginas/usuario/detallesProducto/DetallesProducto";
 import Checkout from "../paginas/usuario/checkout/Checkout";
 import Login from "../paginas/usuario/login/Login";
 import Registro from "../paginas/usuario/login/Registro";
@@ -16,39 +15,49 @@ import NotFound from "../componentes/notfound/NotFound";
 import ConfirmacionOrden from "../paginas/usuario/checkout/ConfirmacionOrden";
 import DetallesPedidos from "../paginas/usuario/cuenta/DetallesPedidos";
 import Dashboard from "../paginas/admin/dashboard/dashboard";
+import Detalles from "../paginas/usuario/detallesProducto/Detalles";
+import ProteccionRuta from "../componentes/extra/ProteccionRuta";
+import Check from "../paginas/usuario/checkout/Check";
 
-const routes=createBrowserRouter([
-    {path: '', Component: App, children: [
-        /*
-        ============================================================
-        =                       Para Usuarios                      =
-        ============================================================
-        */
-        {index: true, Component: Inicio},
-        { path: 'inicio', Component: Inicio},
-        { path: 'catalogo', Component: Catalogo },
-        { path: 'colecciones', Component: Coleccion },
-        { path: 'promociones', Component: Promocion },
-        { path: 'nosotros', Component: Nosotros },
-        { path: 'favoritos', Component: Favoritos },
-        { path: 'carrito', Component: Carro },
-        { path: `catalogo/producto/:id`, Component: DetallesProducto },
-        { path: 'checkout', Component: Checkout },
-        { path: 'login', Component: Login },
-        { path: 'registro', Component: Registro },
+const routes = createBrowserRouter([
+    {
+        path: '', Component: App, children: [
+            /*
+            ============================================================
+            =                       Para Usuarios                      =
+            ============================================================
+            */
+            { index: true, Component: Inicio },
+            { path: 'inicio', Component: Inicio },
+            { path: 'catalogo', Component: Catalogo },
+            { path: 'colecciones', Component: Coleccion },
+            { path: 'promociones', Component: Promocion },
+            { path: 'nosotros', Component: Nosotros },
+            { path: 'login', Component: Login },
+            { path: 'registro', Component: Registro },
+            { path: '*', Component: NotFound },
+            {
+                Component: ProteccionRuta,
+                children: [
+                    { path: 'favoritos', Component: Favoritos },
+                    { path: 'carrito', Component: Carro },
+                    { path: `catalogo/producto/:id`, Component: Detalles },
+                    { path: 'checkout', Component: Checkout },
+                    { path: 'check', Component: Check },
+                    { path: 'cuenta', Component: Cuenta },
+                    { path: 'pedido/:code', Component: ConfirmacionOrden },
+                    { path: 'cuenta/pedidos/:code', Component: DetallesPedidos },
 
-        { path: 'cuenta', Component: Cuenta },
-        { path: 'pedido/:code', Component: ConfirmacionOrden },
-        { path: 'cuenta/pedidos/:code', Component: DetallesPedidos },
-        { path: '*', Component: NotFound },
-
-        /*
-        ============================================================
-        =                       Para Usuarios                      =
-        ============================================================
-        */
-       { path: 'dashboard', Component: Dashboard },
-    ]}
+                    /*
+                    ============================================================
+                    =                      Para Administrador                  =
+                    ============================================================
+                    */
+                    { path: 'dashboard', Component: Dashboard },
+                ]
+            }
+        ]
+    }
 ])
 
 export default routes;

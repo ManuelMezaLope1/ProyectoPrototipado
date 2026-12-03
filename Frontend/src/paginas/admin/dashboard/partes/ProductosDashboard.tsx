@@ -1,6 +1,6 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { Plus, Package, Shirt, SportShoe } from 'lucide-react';
+import { Plus, Package, Shirt, SportShoe, Palette, Ruler, BookImageIcon, ImageIcon } from 'lucide-react';
 import Modal from '../variables/Modal';
 import Productos from '../../../usuario/catalogo/partes/Productos';
 import type { ImagenInterfaz } from '../../../../servicios/imagenes/interfaz/ImagenInterfaz';
@@ -14,8 +14,39 @@ import { obtenerTallasPorTipo } from '../../../../servicios/tallas/TallaServicio
 import Swal from 'sweetalert2';
 import { actualizarProductoApi, eliminarProductoApi, obtenerProductos, registrarProducto } from '../../../../servicios/productos/ProductoServicio';
 import type { ProductoCompleto, ProductoInterfaz, ProductoRequest } from '../../../../servicios/productos/interfaz/ProductoInterfaz';
+import type { ColorInterfaz } from '../../../../servicios/colores/interfaz/ColorInterfaz';
+import { obtenerColores } from '../../../../servicios/colores/ColorServicio';
+
+type SeccionPrincipal = "colores" | "tallas" | "colecciones" | "imagenes";
 
 type Seccion = "ropa" | "calzado";
+
+const opcionesPrincipal = [
+    {
+        id: "color",
+        nombre: "Colores",
+        icono: Palette,
+        descripcion: "Colores disponible.",
+    },
+    {
+        id: "talla",
+        nombre: "Tallas",
+        icono: Ruler,
+        descripcion: "Tallas disponible.",
+    },
+    {
+        id: "coleccion",
+        nombre: "Colecciones",
+        icono: BookImageIcon,
+        descripcion: "Colecciones disponible.",
+    },
+    {
+        id: "imagen",
+        nombre: "Imagenes",
+        icono: ImageIcon,
+        descripcion: "Imágenes disponible.",
+    }
+] as const;
 
 const opciones = [
     {
@@ -33,6 +64,7 @@ const opciones = [
 ] as const;
 
 export default function ProductosDashboard() {
+    const [seccionPrincipal, setSeccionPrincipal] = useState<SeccionPrincipal>("color");
     const [seccion, setSeccion] = useState<Seccion>("ropa");
 
     const [productos, setProductos] = useState<ProductoInterfaz[]>([]);
@@ -55,12 +87,14 @@ export default function ProductosDashboard() {
     const [imagenIds, setImagenIds] = useState<number[]>([]);
     const [material, setMaterial] = useState("");
     const [coleccionId, setColeccionId] = useState<number | "">("");
+    const [colorIds, setColorIds] = useState<number[]>([]);
 
     const [categorias, setCategorias] = useState<CategoriaInterfaz[]>([]);
     const [colecciones, setColecciones] = useState<ColeccionInterfaz[]>([]);
     const [tallasRopa, setTallasRopa] = useState<TallaInterfaz[]>([]);
     const [tallasCalzado, setTallasCalzado] = useState<TallaInterfaz[]>([]);
     const [imagenes, setImagenes] = useState<ImagenInterfaz[]>([]);
+    const [colores, setColores] = useState<ColorInterfaz[]>([]);
 
     const [guardando, setGuardando] = useState(false);
     const [productoEditando, setProductoEditando] = useState<ProductoCompleto | null>(null);
@@ -79,16 +113,18 @@ export default function ProductosDashboard() {
     useEffect(() => {
         async function cargarDatos() {
             try {
-                const [dataImagenes, dataColecciones, dataCategorias, dataProductos] = await Promise.all([
+                const [dataImagenes, dataColecciones, dataCategorias, dataColores, dataProductos] = await Promise.all([
                     obtenerImagenes(),
                     obtenerColeccion(),
                     obtenerCategorias(),
+                    obtenerColores(),
                     obtenerProductos(),
                 ]);
 
                 setImagenes(dataImagenes);
                 setColecciones(dataColecciones);
                 setCategorias(dataCategorias);
+                setColores(dataColores);
                 setProducts(dataProductos);
 
                 const datosRopa = await obtenerTallasPorTipo("Ropa");
@@ -113,6 +149,7 @@ export default function ProductosDashboard() {
         setCategoriaId('');
         setImagenIds([])
         setTallaIds([])
+        setColorIds([])
         setColeccionId('');
         setId(null);
     };
@@ -120,11 +157,18 @@ export default function ProductosDashboard() {
     const guardarProducto = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        if (!nombre.trim() || !descripcion.trim() || !material.trim() || !precioCosto || !precioVenta || categoriaId === null || coleccionId === null || imagenIds.length === 0 || tallaIds.length === 0) {
+        if (!nombre.trim() || !descripcion.trim() || !material.trim() || !precioCosto || !precioVenta || categoriaId === null || coleccionId === null || imagenIds.length === 0 || tallaIds.length === 0 || colorIds.length === 0) {
             Swal.fire({
                 icon: "warning",
                 title: "Campos incompletos",
                 text: "Complete todos los campos."
+            });
+            return;
+        } else if (precioCosto >= precioVenta) {
+            Swal.fire({
+                icon: "warning",
+                title: "Oops...",
+                text: "La venta debe ser menor que el costo."
             });
             return;
         }
@@ -154,7 +198,8 @@ export default function ProductosDashboard() {
                     categoriaId,
                     coleccionId,
                     productoImagenIds: imagenIds,
-                    productoTallaIds: tallaIds
+                    productoTallaIds: tallaIds,
+                    productoColorIds: colorIds
                 };
 
                 const nuevoProducto = await registrarProducto(datos);
@@ -203,7 +248,8 @@ export default function ProductosDashboard() {
             categoriaId: Number(categoriaId),
             coleccionId: Number(coleccionId),
             productoImagenIds: imagenIds,
-            productoTallaIds: tallaIds
+            productoTallaIds: tallaIds,
+            productoColorIds: colorIds
         };
 
         try {
@@ -260,6 +306,12 @@ export default function ProductosDashboard() {
                 : []
         );
 
+        setColorIds(
+            producto.coloresIds
+                ? producto.coloresIds.split(",").map((id) => Number(id.trim()))
+                : []
+        );
+
         setModalAbiertoEdicion(true);
     };
 
@@ -282,6 +334,12 @@ export default function ProductosDashboard() {
         setImagenIds(
             producto.imagenesIds
                 ? producto.imagenesIds.split(",").map((id) => Number(id.trim()))
+                : []
+        );
+
+        setColorIds(
+            producto.coloresIds
+                ? producto.coloresIds.split(",").map((id) => Number(id.trim()))
                 : []
         );
 
@@ -454,142 +512,191 @@ export default function ProductosDashboard() {
                                     <input type="text" className="input w-full" placeholder="Ej. Mezcla de poliéster y viscosa" value={material} onChange={(e) => setMaterial(e.target.value)} />
                                 </div>
                             </div>
-
-                            <div>
-                                <label className="mb-3 mt-2 block text-sm font-medium text-heading">
-                                    Colección
-                                </label>
-
-                                <div className="flex flex-wrap gap-2">
-                                    {colecciones.map((col) => (
-                                        <button key={col.id} type="button" onClick={() => setColeccionId(col.id)}
-                                            className={`border px-4 py-2 text-sm transition ${coleccionId === col.id
-                                                ? "border-sara-ink bg-sara-ink text-white"
-                                                : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
-                                                }`}>
-                                            {col.titulo}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
                         </div>
 
 
                         <div className="space-y-5">
-                            <div>
-                                <div>
-                                    <label className="mb-3 block text-sm font-medium text-heading">
-                                        Tallas
-                                    </label>
+                            <div className="flex flex-wrap gap-3 border-b border-sara-line pb-4">
+                                {opcionesPrincipal.map((opcion) => {
+                                    const Icon = opcion.icono;
+                                    const activo = seccionPrincipal === opcion.id;
 
-                                    <div className="flex flex-wrap gap-3 border-b border-sara-line pb-4">
-                                        {opciones.map((opcion) => {
-                                            const Icon = opcion.icono;
-                                            const activo = seccion === opcion.id;
+                                    return (
+                                        <button key={opcion.id} onClick={() => setSeccionPrincipal(opcion.id)} type="button"
+                                            className={`flex items-center gap-3 px-5 py-3 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${activo
+                                                ? "bg-sara-ink text-white"
+                                                : "border border-sara-line text-sara-stone hover:bg-sara-sand"
+                                                }`}>
+                                            <Icon size={17} /> {opcion.nombre}
+                                        </button>
+                                    );
+                                })}
+                            </div>
 
+                            {seccionPrincipal === 'color' && (
+                                <>
+                                    <div className="mt-5 flex flex-wrap items-center justify-center gap-4">
+                                        {colores.map((cid) => {
                                             return (
-                                                <button key={opcion.id} onClick={() => setSeccion(opcion.id)}
-                                                    className={`flex items-center gap-3 px-5 py-3 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${activo
-                                                        ? "bg-sara-ink text-white"
-                                                        : "border border-sara-line text-sara-stone hover:bg-sara-sand"
-                                                        }`}>
-                                                    <Icon size={17} />
-                                                    {opcion.nombre}
-                                                </button>
+                                                <>
+                                                    <div className="flex flex-col items-center m-1">
+                                                        <button key={cid.id} type="button"
+                                                            onClick={() =>
+                                                                setColorIds((prev) =>
+                                                                    prev.includes(cid.id)
+                                                                        ? prev.filter((id) => id !== cid.id)
+                                                                        : [...prev, cid.id]
+                                                                )
+                                                            }
+                                                            className={`flex h-[46px] w-[46px] items-center justify-center rounded-full border ${colorIds.includes(cid.id) ? 'border-sara-ink' : 'border-transparent'
+                                                                }`}>
+                                                            <span className="h-[34px] w-[34px] rounded-full border border-sara-line" style={{ backgroundColor: cid?.hex }} />
+                                                        </button>
+                                                        <span>{cid?.nombre}</span>
+                                                    </div>
+                                                </>
                                             );
                                         })}
                                     </div>
-                                </div>
+                                </>
+                            )}
 
-                                <br />
-                                {seccion === "ropa" ? (
-                                    <div className="flex flex-wrap gap-2">
-                                        {tallasRopa.map((talla) => (
-                                            <button key={talla.id} type="button"
-                                                onClick={() =>
-                                                    setTallaIds((prev) =>
-                                                        prev.includes(talla.id)
-                                                            ? prev.filter((id) => id !== talla.id)
-                                                            : [...prev, talla.id]
-                                                    )
-                                                }
-                                                className={`flex h-10 min-w-10 items-center justify-center border px-3 text-sm transition ${tallaIds.includes(talla.id)
-                                                    ? "border-sara-ink bg-sara-ink text-white"
-                                                    : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
-                                                    }`}>
-                                                {talla.talla}
-                                            </button>
-                                        ))}
+                            {seccionPrincipal === 'talla' && (
+                                <>
+                                    <div>
+                                        <div>
+                                            <div className="flex flex-wrap gap-3 border-b border-sara-line pb-4">
+                                                {opciones.map((opcion) => {
+                                                    const Icon = opcion.icono;
+                                                    const activo = seccion === opcion.id;
+
+                                                    return (
+                                                        <button key={opcion.id} onClick={() => setSeccion(opcion.id)} type="button"
+                                                            className={`flex items-center gap-3 px-5 py-3 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${activo
+                                                                ? "bg-sara-ink text-white"
+                                                                : "border border-sara-line text-sara-stone hover:bg-sara-sand"
+                                                                }`}>
+                                                            <Icon size={17} />
+                                                            {opcion.nombre}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+
+                                        <br />
+                                        {seccion === "ropa" ? (
+                                            <div className="flex flex-wrap items-center justify-center gap-2">
+                                                {tallasRopa.map((talla) => (
+                                                    <button key={talla.id} type="button" type="button"
+                                                        onClick={() =>
+                                                            setTallaIds((prev) =>
+                                                                prev.includes(talla.id)
+                                                                    ? prev.filter((id) => id !== talla.id)
+                                                                    : [...prev, talla.id]
+                                                            )
+                                                        }
+                                                        className={`flex h-10 min-w-10 items-center justify-center border px-3 text-sm transition ${tallaIds.includes(talla.id)
+                                                            ? "border-sara-ink bg-sara-ink text-white"
+                                                            : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
+                                                            }`}>
+                                                        {talla.talla}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <div className="flex flex-wrap items-center justify-center gap-2">
+                                                {tallasCalzado.map((talla) => (
+                                                    <button key={talla.id} type="button"
+                                                        onClick={() =>
+                                                            setTallaIds((prev) =>
+                                                                prev.includes(talla.id)
+                                                                    ? prev.filter((id) => id !== talla.id)
+                                                                    : [...prev, talla.id]
+                                                            )
+                                                        }
+                                                        className={`flex h-10 min-w-10 items-center justify-center border px-3 text-sm transition ${tallaIds.includes(talla.id)
+                                                            ? "border-sara-ink bg-sara-ink text-white"
+                                                            : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
+                                                            }`}>
+                                                        {talla.talla}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
-                                ) : (
-                                    <div className="flex flex-wrap gap-2">
-                                        {tallasCalzado.map((talla) => (
-                                            <button key={talla.id} type="button"
-                                                onClick={() =>
-                                                    setTallaIds((prev) =>
-                                                        prev.includes(talla.id)
-                                                            ? prev.filter((id) => id !== talla.id)
-                                                            : [...prev, talla.id]
-                                                    )
-                                                }
-                                                className={`flex h-10 min-w-10 items-center justify-center border px-3 text-sm transition ${tallaIds.includes(talla.id)
-                                                    ? "border-sara-ink bg-sara-ink text-white"
-                                                    : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
-                                                    }`}>
-                                                {talla.talla}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
+                                </>
+                            )}
 
-                            <div>
-                                <label className="mb-3 block text-sm font-medium text-heading">
-                                    Imágenes
-                                </label>
-
-                                <div className="h-[210px] overflow-y-auto">
-                                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                                        {imagenes.map((img) => (
-                                            <button key={img.id} type="button"
-                                                onClick={() =>
-                                                    setImagenIds((prev) =>
-                                                        prev.includes(img.id)
-                                                            ? prev.filter((id) => id !== img.id)
-                                                            : [...prev, img.id]
-                                                    )
-                                                }
-                                                className={`relative overflow-hidden border-2 text-left transition ${imagenIds.includes(img.id)
-                                                    ? "border-sara-ink"
-                                                    : "border-sara-line hover:border-sara-stone"
-                                                    }`}>
-                                                <img src={
-                                                    img.url.startsWith("http")
-                                                        ? img.url
-                                                        : `${import.meta.env.VITE_API_URL}${img.url}`
-                                                }
-                                                    alt={img.nombre} className="h-24 w-full object-cover" />
-
-                                                <div className="flex items-center gap-2 p-2">
-                                                    <span className={`flex h-4 w-4 items-center justify-center border ${imagenIds.includes(img.id)
+                            {seccionPrincipal === 'coleccion' && (
+                                <>
+                                    <div>
+                                        <div className="flex flex-wrap gap-2">
+                                            {colecciones.map((col) => (
+                                                <button key={col.id} type="button" onClick={() => setColeccionId(col.id)} type="button"
+                                                    className={`border px-4 py-2 text-sm transition ${coleccionId === col.id
                                                         ? "border-sara-ink bg-sara-ink text-white"
-                                                        : "border-sara-line"
+                                                        : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
                                                         }`}>
-
-                                                        {imagenIds.includes(img.id) && (
-                                                            <span className="text-xs">✓</span>
-                                                        )}
-                                                    </span>
-
-                                                    <span className="truncate text-xs text-sara-ink">
-                                                        {img.nombre}
-                                                    </span>
-                                                </div>
-                                            </button>
-                                        ))}
+                                                    {col.titulo}
+                                                </button>
+                                            ))}
+                                        </div>
                                     </div>
-                                </div>
-                            </div>
+                                </>
+                            )}
+
+                            {seccionPrincipal === 'imagen' && (
+                                <>
+                                    <div>
+                                        <label className="mb-3 block text-sm font-medium text-heading">
+                                            Imágenes
+                                        </label>
+
+                                        <div className="h-[210px] overflow-y-auto">
+                                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                                {imagenes.map((img) => (
+                                                    <button key={img.id} type="button"
+                                                        onClick={() =>
+                                                            setImagenIds((prev) =>
+                                                                prev.includes(img.id)
+                                                                    ? prev.filter((id) => id !== img.id)
+                                                                    : [...prev, img.id]
+                                                            )
+                                                        }
+                                                        className={`relative overflow-hidden border-2 text-left transition ${imagenIds.includes(img.id)
+                                                            ? "border-sara-ink"
+                                                            : "border-sara-line hover:border-sara-stone"
+                                                            }`}>
+                                                        <img src={
+                                                            img.url.startsWith("http")
+                                                                ? img.url
+                                                                : `${import.meta.env.VITE_API_URL}${img.url}`
+                                                        }
+                                                            alt={img.nombre} className="h-24 w-full object-cover" />
+
+                                                        <div className="flex items-center gap-2 p-2">
+                                                            <span className={`flex h-4 w-4 items-center justify-center border ${imagenIds.includes(img.id)
+                                                                ? "border-sara-ink bg-sara-ink text-white"
+                                                                : "border-sara-line"
+                                                                }`}>
+
+                                                                {imagenIds.includes(img.id) && (
+                                                                    <span className="text-xs">✓</span>
+                                                                )}
+                                                            </span>
+
+                                                            <span className="truncate text-xs text-sara-ink">
+                                                                {img.nombre}
+                                                            </span>
+                                                        </div>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </>
+                            )}
                         </div>
                     </div>
 
@@ -606,7 +713,7 @@ export default function ProductosDashboard() {
             </Modal>
 
 
-            <Modal maxWidth="max-w-xxl" abierto={modalAbiertoEdicion} onCerrar={() => { setModalAbiertoEdicion(false); setProductoEditando(null); }} titulo="Actualizar producto">
+            <Modal maxWidth="max-w-xxl" abierto={modalAbiertoEdicion} onCerrar={() => { setModalAbiertoEdicion(false); setProductoEditando(null); limpiarFormulario() }} titulo="Actualizar producto">
                 <form onSubmit={actualizarProducto} className="space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="row-span-3">
@@ -672,145 +779,194 @@ export default function ProductosDashboard() {
                                 </label>
                                 <input type="text" className="input w-full" value={material} onChange={(e) => setMaterial(e.target.value)} />
                             </div>
-
-                            <div>
-                                <label className="mb-3 mt-2 block text-sm font-medium">
-                                    Colección
-                                </label>
-                                <div className="flex flex-wrap gap-2">
-                                    {colecciones.map((col) => (
-                                        <button key={col.id} type="button" onClick={() => setColeccionId(col.id)}
-                                            className={`border px-4 py-2 text-sm transition ${Number(coleccionId) === Number(col.id)
-                                                ? "border-sara-ink bg-sara-ink text-white"
-                                                : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
-                                                }`}>
-                                            {col.titulo}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
                         </div>
 
                         <div className="space-y-5">
-                            <div>
-                                <label className="mb-3 block text-sm font-medium">
-                                    Tallas
-                                </label>
+                            <div className="flex flex-wrap gap-3 border-b border-sara-line pb-4">
+                                {opcionesPrincipal.map((opcion) => {
+                                    const Icon = opcion.icono;
+                                    const activo = seccionPrincipal === opcion.id;
 
-                                <div className="flex flex-wrap gap-3 border-b border-sara-line pb-4">
-                                    {opciones.map((opcion) => {
-                                        const Icon = opcion.icono;
-                                        const activo = seccion === opcion.id;
-
-                                        return (
-                                            <button key={opcion.id} type="button" onClick={() => setSeccion(opcion.id)}
-                                                className={`flex items-center gap-3 px-5 py-3 text-xs font-semibold uppercase tracking-wider transition-colors ${activo
-                                                    ? "bg-sara-ink text-white"
-                                                    : "border border-sara-line text-sara-stone hover:bg-sara-sand"
-                                                    }`}>
-                                                <Icon size={17} />
-                                                {opcion.nombre}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-
-                                <br />
-                                {seccion === "ropa" ? (
-                                    <div className="flex flex-wrap gap-2">
-                                        {tallasRopa.map((talla) => (
-                                            <button key={talla.id} type="button"
-                                                onClick={() =>
-                                                    setTallaIds((prev) =>
-                                                        prev.includes(talla.id)
-                                                            ? prev.filter((id) => id !== talla.id)
-                                                            : [...prev, talla.id]
-                                                    )
-                                                }
-                                                className={`flex h-10 min-w-10 items-center justify-center border px-3 text-sm transition ${tallaIds.includes(talla.id)
-                                                    ? "border-sara-ink bg-sara-ink text-white"
-                                                    : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
-                                                    }`}>
-                                                {talla.talla}
-                                            </button>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="flex flex-wrap gap-2">
-                                        {tallasCalzado.map((talla) => (
-                                            <button key={talla.id} type="button"
-                                                onClick={() =>
-                                                    setTallaIds((prev) =>
-                                                        prev.includes(talla.id)
-                                                            ? prev.filter((id) => id !== talla.id)
-                                                            : [...prev, talla.id]
-                                                    )
-                                                }
-                                                className={`flex h-10 min-w-10 items-center justify-center border px-3 text-sm transition ${tallaIds.includes(talla.id)
-                                                    ? "border-sara-ink bg-sara-ink text-white"
-                                                    : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
-                                                    }`}>
-                                                {talla.talla}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
+                                    return (
+                                        <button key={opcion.id} onClick={() => setSeccionPrincipal(opcion.id)} type="button"
+                                            className={`flex items-center gap-3 px-5 py-3 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${activo
+                                                ? "bg-sara-ink text-white"
+                                                : "border border-sara-line text-sara-stone hover:bg-sara-sand"
+                                                }`}>
+                                            <Icon size={17} /> {opcion.nombre}
+                                        </button>
+                                    );
+                                })}
                             </div>
 
-                            <div>
-                                <label className="mb-3 block text-sm font-medium">
-                                    Imágenes
-                                </label>
+                            {seccionPrincipal === 'color' && (
+                                <>
+                                    <div className="mt-5 flex flex-wrap items-center justify-center gap-4">
+                                        {colores.map((cid) => {
+                                            return (
+                                                <>
+                                                    <div className="flex flex-col items-center m-1">
+                                                        <button key={cid.id} type="button"
+                                                            onClick={() =>
+                                                                setColorIds((prev) =>
+                                                                    prev.includes(cid.id)
+                                                                        ? prev.filter((id) => id !== cid.id)
+                                                                        : [...prev, cid.id]
+                                                                )
+                                                            }
+                                                            className={`flex h-[46px] w-[46px] items-center justify-center rounded-full border ${colorIds.includes(cid.id) ? 'border-sara-ink' : 'border-transparent'
+                                                                }`}>
+                                                            <span className="h-[34px] w-[34px] rounded-full border border-sara-line" style={{ backgroundColor: cid?.hex }} />
+                                                        </button>
+                                                        <span>{cid?.nombre}</span>
+                                                    </div>
+                                                </>
+                                            );
+                                        })}
+                                    </div>
+                                </>
+                            )}
 
-                                <div className="h-[210px] overflow-y-auto">
-                                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                                        {imagenes.map((img) => (
-                                            <button key={img.id} type="button"
-                                                onClick={() =>
-                                                    setImagenIds((prev) =>
-                                                        prev.includes(img.id)
-                                                            ? prev.filter((id) => id !== img.id)
-                                                            : [...prev, img.id]
-                                                    )
-                                                }
-                                                className={`relative overflow-hidden border-2 text-left transition ${imagenIds.includes(img.id)
-                                                    ? "border-sara-ink"
-                                                    : "border-sara-line hover:border-sara-stone"
-                                                    }`}>
-                                                <img src={
-                                                    img.url.startsWith("http")
-                                                        ? img.url
-                                                        : `${import.meta.env.VITE_API_URL}${img.url}`
-                                                } alt={img.nombre} className="h-24 w-full object-cover" />
+                            {seccionPrincipal === 'talla' && (
+                                <>
+                                    <div>
+                                        <div>
+                                            <div className="flex flex-wrap gap-3 border-b border-sara-line pb-4">
+                                                {opciones.map((opcion) => {
+                                                    const Icon = opcion.icono;
+                                                    const activo = seccion === opcion.id;
 
-                                                <div className="flex items-center gap-2 p-2">
-                                                    <span className={`flex h-4 w-4 items-center justify-center border ${imagenIds.includes(img.id)
+                                                    return (
+                                                        <button key={opcion.id} onClick={() => setSeccion(opcion.id)} type="button"
+                                                            className={`flex items-center gap-3 px-5 py-3 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${activo
+                                                                ? "bg-sara-ink text-white"
+                                                                : "border border-sara-line text-sara-stone hover:bg-sara-sand"
+                                                                }`}>
+                                                            <Icon size={17} />
+                                                            {opcion.nombre}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+
+                                        <br />
+                                        {seccion === "ropa" ? (
+                                            <div className="flex flex-wrap gap-2">
+                                                {tallasRopa.map((talla) => (
+                                                    <button key={talla.id} type="button"
+                                                        onClick={() =>
+                                                            setTallaIds((prev) =>
+                                                                prev.includes(talla.id)
+                                                                    ? prev.filter((id) => id !== talla.id)
+                                                                    : [...prev, talla.id]
+                                                            )
+                                                        }
+                                                        className={`flex h-10 min-w-10 items-center justify-center border px-3 text-sm transition ${tallaIds.includes(talla.id)
+                                                            ? "border-sara-ink bg-sara-ink text-white"
+                                                            : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
+                                                            }`}>
+                                                        {talla.talla}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <div className="flex flex-wrap gap-2">
+                                                {tallasCalzado.map((talla) => (
+                                                    <button key={talla.id} type="button"
+                                                        onClick={() =>
+                                                            setTallaIds((prev) =>
+                                                                prev.includes(talla.id)
+                                                                    ? prev.filter((id) => id !== talla.id)
+                                                                    : [...prev, talla.id]
+                                                            )
+                                                        }
+                                                        className={`flex h-10 min-w-10 items-center justify-center border px-3 text-sm transition ${tallaIds.includes(talla.id)
+                                                            ? "border-sara-ink bg-sara-ink text-white"
+                                                            : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
+                                                            }`}>
+                                                        {talla.talla}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                </>
+                            )}
+
+                            {seccionPrincipal === 'coleccion' && (
+                                <>
+                                    <div>
+                                        <div className="flex flex-wrap gap-2">
+                                            {colecciones.map((col) => (
+                                                <button key={col.id} type="button" onClick={() => setColeccionId(col.id)}
+                                                    className={`border px-4 py-2 text-sm transition ${coleccionId === col.id
                                                         ? "border-sara-ink bg-sara-ink text-white"
-                                                        : "border-sara-line"
+                                                        : "border-sara-line bg-white text-sara-stone hover:border-sara-ink"
                                                         }`}>
-                                                        {imagenIds.includes(img.id) && (
-                                                            <span className="text-xs">✓</span>
-                                                        )}
-                                                    </span>
-
-                                                    <span className="truncate text-xs text-sara-ink">
-                                                        {img.nombre}
-                                                    </span>
-                                                </div>
-                                            </button>
-                                        ))}
+                                                    {col.titulo}
+                                                </button>
+                                            ))}
+                                        </div>
                                     </div>
-                                </div>
-                            </div>
+                                </>
+                            )}
+
+                            {seccionPrincipal === 'imagen' && (
+                                <>
+                                    <div>
+                                        <label className="mb-3 block text-sm font-medium">
+                                            Imágenes
+                                        </label>
+
+                                        <div className="h-[190px] overflow-y-auto">
+                                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                                {imagenes.map((img) => (
+                                                    <button key={img.id} type="button"
+                                                        onClick={() =>
+                                                            setImagenIds((prev) =>
+                                                                prev.includes(img.id)
+                                                                    ? prev.filter((id) => id !== img.id)
+                                                                    : [...prev, img.id]
+                                                            )
+                                                        }
+                                                        className={`relative overflow-hidden border-2 text-left transition ${imagenIds.includes(img.id)
+                                                            ? "border-sara-ink"
+                                                            : "border-sara-line hover:border-sara-stone"
+                                                            }`}>
+                                                        <img src={
+                                                            img.url.startsWith("http")
+                                                                ? img.url
+                                                                : `${import.meta.env.VITE_API_URL}${img.url}`
+                                                        } alt={img.nombre} className="h-24 w-full object-cover" />
+
+                                                        <div className="flex items-center gap-2 p-2">
+                                                            <span className={`flex h-4 w-4 items-center justify-center border ${imagenIds.includes(img.id)
+                                                                ? "border-sara-ink bg-sara-ink text-white"
+                                                                : "border-sara-line"
+                                                                }`}>
+                                                                {imagenIds.includes(img.id) && (
+                                                                    <span className="text-xs">✓</span>
+                                                                )}
+                                                            </span>
+
+                                                            <span className="truncate text-xs text-sara-ink">
+                                                                {img.nombre}
+                                                            </span>
+                                                        </div>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </>
+                            )}
                         </div>
                     </div>
 
                     <div className="flex justify-end gap-3 border-t border-sara-line pt-5">
                         <button type="button"
-                            onClick={() => {
-                                setModalAbiertoEdicion(false);
-                                setProductoEditando(null);
-                            }} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+                            onClick={() => { setModalAbiertoEdicion(false); setProductoEditando(null); limpiarFormulario() }} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
                             Cancelar
                         </button>
 
@@ -833,7 +989,7 @@ export default function ProductosDashboard() {
                                 {nombre || "Sin nombre"}
                             </h2>
                         </section>
-
+                        <div className="border-t border-sara-line" />
                         <section className="grid grid-cols-2 gap-3">
                             <div className="border border-sara-line bg-sara-cream/40 p-4">
                                 <p className="text-xs uppercase tracking-wider text-sara-stone">
@@ -853,27 +1009,29 @@ export default function ProductosDashboard() {
                                 </p>
                             </div>
                         </section>
-
-                        <section>
-                            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-sara-stone">
-                                Descripción
-                            </p>
-                            <p className="border-l-2 border-sara-line py-1 pl-4 text-sm leading-7 text-sara-ink">
-                                {descripcion || "Sin descripción disponible"}
-                            </p>
-                        </section>
-
+                        <div className="border-t border-sara-line" />
                         <section className="grid grid-cols-2 gap-4">
                             <div>
-                                <p className="mb-2 text-xs uppercase tracking-wider text-sara-stone">
-                                    Material
+                                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-sara-stone">
+                                    Descripción
                                 </p>
                                 <p className="border-l-2 border-sara-line py-1 pl-4 text-sm leading-7 text-sara-ink">
-                                    {material || "No especificado"}
+                                    {descripcion || "Sin descripción disponible"}
                                 </p>
                             </div>
-                        </section>
 
+                            <div>
+                                <div>
+                                    <p className="mb-2 text-xs uppercase tracking-wider text-sara-stone">
+                                        Material
+                                    </p>
+                                    <p className="border-l-2 border-sara-line py-1 pl-4 text-sm leading-7 text-sara-ink">
+                                        {material || "No especificado"}
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+                        <div className="border-t border-sara-line" />
                         <section className="grid grid-cols-4 gap-4">
                             <div className="col-span-2">
                                 <p className="text-xs uppercase tracking-wider text-sara-stone">
@@ -897,49 +1055,71 @@ export default function ProductosDashboard() {
                                 </p>
                             </div>
                         </section>
+                        <div className="border-t border-sara-line" />
+                        <section>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <h3 className="text-xs uppercase tracking-[0.2em] text-sara-stone">
+                                        Tallas disponibles
+                                    </h3>
+
+                                    <div className="mt-4 flex flex-wrap gap-2">
+                                        {tallaIds.length > 0 ? (
+                                            tallaIds.map(id => {
+                                                const talla = [...tallasRopa, ...tallasCalzado]
+                                                    .find(t => Number(t.id) === Number(id));
+
+                                                return talla ? (
+                                                    <span key={id} className="flex h-10 min-w-10 items-center justify-center border border-sara-line bg-sara-cream/40 px-3 text-sm text-sara-ink">
+                                                        {talla.talla}
+                                                    </span>
+                                                ) : null;
+                                            })
+                                        ) : (
+                                            <p className="text-sm text-sara-stone">
+                                                No hay tallas registradas.
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h3 className="text-xs uppercase tracking-[0.2em] text-sara-stone">
+                                        Colores disponibles
+                                    </h3>
+
+                                    <div className="mt-4 flex flex-wrap gap-2">
+                                        {colorIds.length > 0 ? (
+                                            colorIds.map(id => {
+                                                const color = [...colores]
+                                                    .find(t => Number(t.id) === Number(id));
+
+                                                return color ? (
+                                                    <>
+                                                        <div className="flex flex-col items-center m-1">
+                                                            <div key={id} className={`flex h-[46px] w-[46px] items-center justify-center rounded-full}`}>
+                                                                <span className="h-[34px] w-[34px] rounded-full border border-sara-line" style={{ backgroundColor: color?.hex }} />
+                                                            </div>
+                                                            <span>{color?.nombre}</span>
+                                                        </div>
+                                                    </>
+                                                ) : null;
+                                            })
+                                        ) : (
+                                            <p className="text-sm text-sara-stone">
+                                                No hay tallas registradas.
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                        </section>
                     </div>
 
                     <div className="border-t border-sara-line pt-6 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
                         <section>
-                            <p className="text-xs uppercase tracking-[0.2em] text-sara-stone">
-                                Disponibilidad
-                            </p>
-
-                            <h3 className="mt-2 font-semibold text-sara-ink">
-                                Tallas disponibles
-                            </h3>
-
-                            <div className="mt-4 flex flex-wrap gap-2">
-                                {tallaIds.length > 0 ? (
-                                    tallaIds.map(id => {
-                                        const talla = [...tallasRopa, ...tallasCalzado]
-                                            .find(t => Number(t.id) === Number(id));
-
-                                        return talla ? (
-                                            <span
-                                                key={id}
-                                                className="flex h-10 min-w-10 items-center justify-center border border-sara-line bg-sara-cream/40 px-3 text-sm text-sara-ink"
-                                            >
-                                                {talla.talla}
-                                            </span>
-                                        ) : null;
-                                    })
-                                ) : (
-                                    <p className="text-sm text-sara-stone">
-                                        No hay tallas registradas.
-                                    </p>
-                                )}
-                            </div>
-                        </section>
-                        <br />
-                        <div className="border-t border-sara-line" />
-                        <br />
-                        <section>
-                            <p className="text-xs uppercase tracking-[0.2em] text-sara-stone">
-                                Galería
-                            </p>
-
-                            <h3 className="mt-2 font-semibold text-sara-ink">
+                            <h3 className="text-xs uppercase tracking-[0.2em] text-sara-stone">
                                 Imágenes del producto
                             </h3>
 
@@ -956,7 +1136,7 @@ export default function ProductosDashboard() {
 
                                         return img ? (
                                             <div key={id} className="group">
-                                                <div className="aspect-[3/4] overflow-hidden bg-sara-cream">
+                                                <div className="aspect-[1] overflow-hidden bg-sara-cream">
                                                     <img src={
                                                         img.url.startsWith("http")
                                                             ? img.url
@@ -965,10 +1145,6 @@ export default function ProductosDashboard() {
                                                         alt={img.nombre} className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                                     />
                                                 </div>
-
-                                                <p className="mt-2 truncate text-xs text-sara-stone">
-                                                    {img.nombre}
-                                                </p>
                                             </div>
                                         ) : null;
                                     })

@@ -1,3 +1,5 @@
+import type { UsuarioInterfaz } from "../../auth/interfaz/UsuarioInterfaz";
+import type { DistritoInterfaz } from "../../direcciones/interfaz/DireccionInterfaz";
 import type { ProductoInterfaz } from "../../productos/interfaz/ProductoInterfaz";
 
 export interface ProductoCategoriaInterfaz{
@@ -12,6 +14,7 @@ export interface DetallesProductos{
     nombre: string;
     imagenes: string;
     precioCompra: number;
+    cantidadActual: number;
 }
 
 export interface HistorialInterfaz{
@@ -23,7 +26,10 @@ export interface HistorialInterfaz{
 }
 
 export interface HistorialRequest{
-
+    fecha: string;
+    tipo: string;
+    cantidad_productos: number;
+    total: number;
 }
 
 export interface HistorialEntradaInterfaz{
@@ -42,6 +48,42 @@ export interface HistorialEntradaRequest{
     total: number;
 }
 
-export interface HistorialCompleto{
+export interface ProductoEntradaRequest{
+    productpId: number;
+    cantidad: number;
+    total: number;
+}
 
+export interface VentaInterfaz{
+    id?: number;
+    usuarioId: UsuarioInterfaz;
+    direccion: string;
+    metodoPagoId: DistritoInterfaz;
+    fecha: string;
+}
+
+export interface VentaRequest{
+    id?: number;
+    usuarioId: any;
+    direccion: string;
+    metodoPagoId: any;
+    fecha: string;
+}
+
+export interface HistorialSalidaInterfaz{
+    id?: number;
+    historial: HistorialInterfaz;
+    producto: ProductoInterfaz;
+    venta: VentaInterfaz;
+    cantidad: number;
+    total: number;
+}
+
+export interface HistorialSalidaRequest{
+    id?: number;
+    historial: any;
+    producto: any;
+    venta: any;
+    cantidad: number;
+    total: number;
 }

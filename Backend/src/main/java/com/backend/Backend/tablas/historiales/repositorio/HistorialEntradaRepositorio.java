@@ -21,7 +21,7 @@ public interface HistorialEntradaRepositorio extends JpaRepository<HistorialEntr
 
     @Query(value = """
                         SELECT p.id AS productoId, p.nombre, GROUP_CONCAT(DISTINCT i.url ORDER BY i.id SEPARATOR ', ') AS imagenes,
-                        p.precio_compra AS precioCompra FROM productos p
+                        p.precio_compra AS precioCompra, p.cantidad AS cantidadActual FROM productos p
                         LEFT JOIN producto_imagen pi ON pi.producto_id = p.id
                         LEFT JOIN imagenes i ON i.id = pi.imagen_id
                         WHERE p.id=:productoId

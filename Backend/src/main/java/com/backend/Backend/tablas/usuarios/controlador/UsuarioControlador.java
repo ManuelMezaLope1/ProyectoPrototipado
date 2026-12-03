@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.backend.Backend.tablas.usuarios.modelo.Usuario;
+import com.backend.Backend.tablas.usuarios.dto.UsuarioDto;
 import com.backend.Backend.tablas.usuarios.repositorio.UsuarioRepositorio;
 
 @RestController
@@ -19,10 +19,10 @@ public class UsuarioControlador {
     }
 
     @GetMapping("/private/micuenta")
-    public ResponseEntity<Usuario> obtenerPerfil(Authentication auth) {
+    public ResponseEntity<UsuarioDto> obtenerPerfil(Authentication auth) {
         String username=auth.getName();
 
-        Usuario usuario=usuarioRepositorio.findByUsername(username);
+        UsuarioDto usuario=usuarioRepositorio.obtenerPerfilPorUsername(username);
 
         return ResponseEntity.ok(usuario);
     }

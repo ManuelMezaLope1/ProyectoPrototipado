@@ -102,7 +102,6 @@ export default function CategoriasExtra() {
     } finally {
       setGuardando(false);
     }
-
   };
 
   const editarCategoria = (cat: CategoriaInterfaz) => {

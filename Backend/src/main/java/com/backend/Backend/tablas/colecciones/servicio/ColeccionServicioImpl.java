@@ -8,8 +8,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import com.backend.Backend.excepcion.ResourceNotFoundException;
 import com.backend.Backend.tablas.colecciones.dto.ColeccionDto;
+import com.backend.Backend.tablas.colecciones.dto.ColeccionRespuestaDto;
 import com.backend.Backend.tablas.colecciones.entidad.Coleccion;
 import com.backend.Backend.tablas.colecciones.repositorio.ColeccionRepositorio;
+import com.backend.Backend.tablas.imagenes.dto.ImagenRespuestaDto;
 import com.backend.Backend.tablas.imagenes.entidad.Imagen;
 import com.backend.Backend.tablas.imagenes.repositorio.ImagenRepositorio;
 
@@ -20,7 +22,7 @@ public class ColeccionServicioImpl implements ColeccionServicio {
 
     public ColeccionServicioImpl(ColeccionRepositorio coleccionRepositorio, ImagenRepositorio imagenRepositorio) {
         this.coleccionRepositorio = coleccionRepositorio;
-        this.imagenRepositorio=imagenRepositorio;
+        this.imagenRepositorio = imagenRepositorio;
     }
 
     /*
@@ -32,8 +34,22 @@ public class ColeccionServicioImpl implements ColeccionServicio {
      */
 
     @Override
-    public List<Coleccion> listarTodasLasColecciones() {
-        return coleccionRepositorio.findAll();
+    public List<ColeccionRespuestaDto> listarTodasLasColecciones() {
+        return coleccionRepositorio.findAll().stream()
+                .map(coleccion -> new ColeccionRespuestaDto(
+                        coleccion.getId(),
+                        coleccion.getTitulo(),
+                        coleccion.getDescripcion(),
+                        coleccion.getPrincipal(),
+                        coleccion.getImagen() != null
+                                ? new ImagenRespuestaDto(
+                                        coleccion.getImagen().getId(),
+                                        coleccion.getImagen().getNombre(),
+                                        coleccion.getImagen().getUrl(),
+                                        coleccion.getImagen().getTipo(),
+                                        coleccion.getImagen().getFechaRegistro())
+                                : null))
+                .toList();
     }
 
     @Override

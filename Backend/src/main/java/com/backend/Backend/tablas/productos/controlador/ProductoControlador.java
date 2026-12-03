@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.backend.Backend.tablas.productos.dto.CantidadDto;
 import com.backend.Backend.tablas.productos.dto.ProductoCompletoDto;
 import com.backend.Backend.tablas.productos.dto.ProductoDto;
 import com.backend.Backend.tablas.productos.entidad.Producto;
@@ -69,6 +70,13 @@ public class ProductoControlador {
     @PutMapping("/productos/{id}")
     public ResponseEntity<Producto> actualizarProducto(@PathVariable Long id,@RequestBody ProductoDto detallesProducto) {
         Producto productoActualizada =productoServicio.actualizarProducto(id, detallesProducto);
+        
+        return ResponseEntity.ok(productoActualizada);
+    }
+
+    @PutMapping("/productos-cantidad/{id}")
+    public ResponseEntity<Producto> actualizarCantidadProducto(@PathVariable Long id,@RequestBody CantidadDto detallesProducto) {
+        Producto productoActualizada =productoServicio.actualizarCantidadProducto(id, detallesProducto);
         
         return ResponseEntity.ok(productoActualizada);
     }

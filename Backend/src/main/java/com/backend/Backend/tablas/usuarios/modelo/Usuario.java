@@ -1,9 +1,11 @@
 package com.backend.Backend.tablas.usuarios.modelo;
 
 import java.util.List;
-import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.backend.Backend.tablas.carro.entidad.Carro;
+import com.backend.Backend.tablas.direcciones.entidad.Direccion;
+import com.backend.Backend.tablas.favoritos.entidad.Favoritos;
 import com.backend.Backend.tablas.rol.modelo.Rol;
 
 import jakarta.persistence.Entity;
@@ -13,6 +15,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -38,10 +41,23 @@ public class Usuario {
     private String username;
     private String password;
 
+    @OneToMany(mappedBy = "usuario")
+    @JsonIgnoreProperties({ "usuario" })
+    private List<Favoritos> favoritoProductoUsuario;
+
+    @OneToMany(mappedBy = "usuario")
+    @JsonIgnoreProperties({ "usuario" })
+    private List<Carro> carroProductoUsuario;
+
+    @OneToMany(mappedBy = "usuario")
+    @JsonIgnoreProperties({ "usuario" })
+    private List<Direccion> direccion;
+
     public Usuario(){}
 
     public Usuario(Long id, String nombre, String apellido, Integer celular, List<Rol> roles, String username,
-            String password) {
+            String password, List<Favoritos> favoritoProductoUsuario, List<Carro> carroProductoUsuario,
+            List<Direccion> direccion) {
         this.id = id;
         this.nombre = nombre;
         this.apellido = apellido;
@@ -49,15 +65,22 @@ public class Usuario {
         this.roles = roles;
         this.username = username;
         this.password = password;
+        this.favoritoProductoUsuario = favoritoProductoUsuario;
+        this.carroProductoUsuario = carroProductoUsuario;
+        this.direccion = direccion;
     }
 
-    public Usuario(String nombre, String apellido, Integer celular, List<Rol> roles, String username, String password) {
+    public Usuario(String nombre, String apellido, Integer celular, List<Rol> roles, String username, String password,
+            List<Favoritos> favoritoProductoUsuario, List<Carro> carroProductoUsuario, List<Direccion> direccion) {
         this.nombre = nombre;
         this.apellido = apellido;
         this.celular = celular;
         this.roles = roles;
         this.username = username;
         this.password = password;
+        this.favoritoProductoUsuario = favoritoProductoUsuario;
+        this.carroProductoUsuario = carroProductoUsuario;
+        this.direccion = direccion;
     }
 
     public Long getId() {
@@ -116,16 +139,27 @@ public class Usuario {
         this.password = password;
     }
 
-    @Override
-    public boolean equals(Object o){
-        if(this==o) return true;
-        if(o==null  || getClass() !=o.getClass()) return false;
-        Usuario usuario=(Usuario) o;
-        return Objects.equals(id, usuario.id);
+    public List<Favoritos> getFavoritoProductoUsuario() {
+        return favoritoProductoUsuario;
     }
 
-    @Override
-    public int hashCode(){
-        return Objects.hash(id);
+    public void setFavoritoProductoUsuario(List<Favoritos> favoritoProductoUsuario) {
+        this.favoritoProductoUsuario = favoritoProductoUsuario;
+    }
+
+    public List<Carro> getCarroProductoUsuario() {
+        return carroProductoUsuario;
+    }
+
+    public void setCarroProductoUsuario(List<Carro> carroProductoUsuario) {
+        this.carroProductoUsuario = carroProductoUsuario;
+    }
+
+    public List<Direccion> getDireccion() {
+        return direccion;
+    }
+
+    public void setDireccion(List<Direccion> direccion) {
+        this.direccion = direccion;
     }
 }

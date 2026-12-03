@@ -1,5 +1,6 @@
 import type { CategoriaInterfaz } from "../../categorias/interfaz/CategoriaInterfaz";
 import type { ColeccionInterfaz } from "../../colecciones/interfaz/ColeccionInterfaz";
+import type { ColorInterfaz } from "../../colores/interfaz/ColorInterfaz";
 import type { ImagenInterfaz } from "../../imagenes/interfaz/ImagenInterfaz";
 import type { TallaInterfaz } from "../../tallas/interfaz/TallaInterfaz";
 
@@ -14,6 +15,7 @@ export interface ProductoInterfaz{
     coleccion: ColeccionInterfaz;
     productoTalla: TallaInterfaz[];
     productoImagen: ImagenInterfaz[];
+    productoColor: ColorInterfaz[];
 }
 
 export interface ProductoRequest {
@@ -26,6 +28,11 @@ export interface ProductoRequest {
     coleccionId: any;
     productoTallaIds: number[];
     productoImagenIds: number[];
+    productoColorIds: number[];
+}
+
+export interface CantidadRequest{
+    cantidad: number;
 }
 
 export interface ProductoCompleto{
@@ -44,5 +51,7 @@ export interface ProductoCompleto{
     tallas: string;
     imagenesIds: string;
     imagenes: string;
+    coloresIds: string;
+    colores: string;
+    hexs: string;
 }
-

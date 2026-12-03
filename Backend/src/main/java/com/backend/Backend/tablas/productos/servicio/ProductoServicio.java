@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.web.bind.annotation.PathVariable;
 
+import com.backend.Backend.tablas.productos.dto.CantidadDto;
 import com.backend.Backend.tablas.productos.dto.ProductoCompletoDto;
 import com.backend.Backend.tablas.productos.dto.ProductoDto;
 import com.backend.Backend.tablas.productos.entidad.Producto;
@@ -16,6 +17,7 @@ public interface ProductoServicio {
     Producto guardarProducto(ProductoDto producto);
 
     Producto actualizarProducto(Long id, ProductoDto detallesProducto);
+    Producto actualizarCantidadProducto(Long id, CantidadDto detallesProducto);
 
     void eliminarProducto(Long id);
 }

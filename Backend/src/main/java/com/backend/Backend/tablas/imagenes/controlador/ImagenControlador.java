@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.backend.Backend.tablas.imagenes.dto.ImagenRespuestaDto;
 import com.backend.Backend.tablas.imagenes.entidad.Imagen;
 import com.backend.Backend.tablas.imagenes.servicio.ImagenServicioImpl;
 
@@ -26,7 +27,7 @@ public class ImagenControlador {
     }
 
     @GetMapping
-    public ResponseEntity<List<Imagen>> listar() {
+    public ResponseEntity<List<ImagenRespuestaDto>> listar() {
         return ResponseEntity.ok(servicio.listar());
     }
 

@@ -2,8 +2,10 @@ package com.backend.Backend.tablas.productos.entidad;
 
 import java.util.List;
 
+import com.backend.Backend.tablas.carro.entidad.Carro;
 import com.backend.Backend.tablas.categorias.entidad.Categoria;
 import com.backend.Backend.tablas.colecciones.entidad.Coleccion;
+import com.backend.Backend.tablas.favoritos.entidad.Favoritos;
 import com.backend.Backend.tablas.intermediarias.productoImagen.entidad.ProductoImagen;
 import com.backend.Backend.tablas.intermediarias.productoTalla.entidad.ProductoTalla;
 import com.backend.Backend.tablas.intermediarias.promocionProducto.entidad.PromocionProducto;
@@ -58,12 +60,21 @@ public class Producto {
     @JsonIgnoreProperties({ "producto" })
     private List<PromocionProducto> promocionProducto;
 
+    @OneToMany(mappedBy = "producto")
+    @JsonIgnoreProperties({ "producto" })
+    private List<Favoritos> favoritoProductoUsuario;
+
+    @OneToMany(mappedBy = "producto")
+    @JsonIgnoreProperties({ "producto" })
+    private List<Carro> carroProductoUsuario;
+
     public Producto(){}
 
     public Producto(Long id, String nombre, Double precio_compra, Double precio_venta, String descripcion,
             Categoria categoria, Integer cantidad, Coleccion coleccion, String material,
             List<ProductoTalla> productoTalla, List<ProductoImagen> productoImagen,
-            List<PromocionProducto> promocionProducto) {
+            List<PromocionProducto> promocionProducto, List<Favoritos> favoritoProductoUsuario,
+            List<Carro> carroProductoUsuario) {
         this.id = id;
         this.nombre = nombre;
         this.precio_compra = precio_compra;
@@ -76,11 +87,14 @@ public class Producto {
         this.productoTalla = productoTalla;
         this.productoImagen = productoImagen;
         this.promocionProducto = promocionProducto;
+        this.favoritoProductoUsuario = favoritoProductoUsuario;
+        this.carroProductoUsuario = carroProductoUsuario;
     }
 
     public Producto(String nombre, Double precio_compra, Double precio_venta, String descripcion, Categoria categoria,
             Integer cantidad, Coleccion coleccion, String material, List<ProductoTalla> productoTalla,
-            List<ProductoImagen> productoImagen, List<PromocionProducto> promocionProducto) {
+            List<ProductoImagen> productoImagen, List<PromocionProducto> promocionProducto,
+            List<Favoritos> favoritoProductoUsuario, List<Carro> carroProductoUsuario) {
         this.nombre = nombre;
         this.precio_compra = precio_compra;
         this.precio_venta = precio_venta;
@@ -92,6 +106,8 @@ public class Producto {
         this.productoTalla = productoTalla;
         this.productoImagen = productoImagen;
         this.promocionProducto = promocionProducto;
+        this.favoritoProductoUsuario = favoritoProductoUsuario;
+        this.carroProductoUsuario = carroProductoUsuario;
     }
 
     public Long getId() {
@@ -188,5 +204,21 @@ public class Producto {
 
     public void setPromocionProducto(List<PromocionProducto> promocionProducto) {
         this.promocionProducto = promocionProducto;
+    }
+
+    public List<Favoritos> getFavoritoProductoUsuario() {
+        return favoritoProductoUsuario;
+    }
+
+    public void setFavoritoProductoUsuario(List<Favoritos> favoritoProductoUsuario) {
+        this.favoritoProductoUsuario = favoritoProductoUsuario;
+    }
+
+    public List<Carro> getCarroProductoUsuario() {
+        return carroProductoUsuario;
+    }
+
+    public void setCarroProductoUsuario(List<Carro> carroProductoUsuario) {
+        this.carroProductoUsuario = carroProductoUsuario;
     }
 }

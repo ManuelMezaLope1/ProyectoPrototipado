@@ -52,7 +52,7 @@ public class SecurityConfiguration {
                         .hasAnyAuthority("ROLE_USER", "ROLE_ADMIN")
 
                         .requestMatchers("/api/v1/private/**")
-                        .authenticated()
+                        .hasAnyAuthority("ROLE_USER", "ROLE_ADMIN")
 
                         .requestMatchers("/api/v1/admin/**")
                         .hasAuthority("ROLE_ADMIN")
