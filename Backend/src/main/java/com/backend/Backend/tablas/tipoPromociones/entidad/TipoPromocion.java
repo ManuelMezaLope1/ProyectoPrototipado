@@ -3,6 +3,7 @@ package com.backend.Backend.tablas.tipoPromociones.entidad;
 import java.util.List;
 
 import com.backend.Backend.tablas.promociones.entidad.Promocion;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.*;
 
@@ -16,6 +17,7 @@ public class TipoPromocion {
     @Column(name="nombre", length=300)
     private String nombre;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "tipoPromociones", fetch = FetchType.EAGER)
     public List<Promocion> promocion;
 

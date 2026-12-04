@@ -8,7 +8,7 @@ import Direcciones from './partes/Direcciones';
 import Preferencias from './partes/Preferencias';
 import Reservaciones from './partes/Reservaciones';
 import { obtenerPerfil } from '../../../servicios/auth/UsuarioServicio';
-import { clearSession } from '../../../servicios/auth/AuthServicio';
+import { cerrarSesion, clearSession } from '../../../servicios/auth/AuthServicio';
 
 const LINKS = [
     { id: 'resumen', label: 'Resumen' },
@@ -48,7 +48,7 @@ export default function Cuenta() {
     }
 
     const handleLogout = () => {
-        clearSession();
+        cerrarSesion();
         navigate('/login', { replace: true });
     };
 

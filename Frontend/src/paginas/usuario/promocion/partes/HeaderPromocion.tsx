@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { obtenerPromociones } from "../../../../servicios/promociones/PromocionServicio";
 
 export default function HeaderPromocion() {
-    const [promociones, setPromociones] = useState<DetallesPromocion[]>([]);
+    const [promociones, setPromociones] = useState<DetallesPromocion>();
 
     useEffect(() => {
         async function cargarDatos() {
@@ -15,8 +15,7 @@ export default function HeaderPromocion() {
                     obtenerPromociones(),
                 ]);
 
-                setPromociones(dataPromociones.slice(0, 1));
-                console.log(dataPromociones.slice(0,1))
+                setPromociones(dataPromociones[0]);
             } catch (error) {
                 console.error("Error al cargar datos:", error);
             }
@@ -45,7 +44,7 @@ export default function HeaderPromocion() {
                 </header>
 
                 <div className="mt-16 md:mt-20">
-                    <PromoFeature promo={promociones} />
+                    <PromoFeature promociones={promociones} />
                 </div>
             </div>
         </>

@@ -16,8 +16,6 @@ export default function HeaderColeccion() {
                 ]);
 
                 setColecciones(dataColecciones);
-                const coleccion = colecciones[0];
-                console.log(coleccion)
             } catch (error) {
                 console.error("Error al cargar datos:", error);
             }
@@ -25,6 +23,9 @@ export default function HeaderColeccion() {
 
         cargarDatos();
     }, []);
+
+    const coleccion = colecciones[0];
+    console.log(coleccion)
 
     return (
         <>
@@ -47,7 +48,7 @@ export default function HeaderColeccion() {
 
                 {colecciones && (
                     <div className="mt-16 md:mt-20">
-                        <ColectionFeature collection={colecciones} />
+                        <ColectionFeature collection={coleccion} />
                     </div>
                 )}
             </div>

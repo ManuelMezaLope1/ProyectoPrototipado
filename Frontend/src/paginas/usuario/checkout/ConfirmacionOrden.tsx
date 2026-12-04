@@ -60,10 +60,7 @@ export default function ConfirmacionOrden() {
               Crea una cuenta con estos datos y verás este pedido en tu historial.
             </p>
           </div>
-          <Link
-            to="/registro"
-            state={{
-              from: '/cuenta/pedidos',
+          <Link to="/registro" state={{ from: '/cuenta',
               prefill: { name: first, lastName: rest.join(' '), email: order.contact.email, phone: order.contact.phone },
             }}
             className="btn-primary"

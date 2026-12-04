@@ -6,6 +6,7 @@ import { obtenerPromociones } from "../../../../servicios/promociones/PromocionS
 
 export default function PromoSeccion() {
     const [promociones, setPromociones] = useState<PromocionInterfaz[]>([]);
+    const [promocion, setPromocion]=useState<PromocionInterfaz>();
 
     useEffect(() => {
         async function cargarDatos() {
@@ -14,8 +15,7 @@ export default function PromoSeccion() {
                     obtenerPromociones(),
                 ]);
 
-                setPromociones(dataPromociones.slice(1));
-                console.log(dataPromociones.slice(1, 4))
+                setPromociones(dataPromociones.slice(1,4));
             } catch (error) {
                 console.error("Error al cargar datos:", error);
             }

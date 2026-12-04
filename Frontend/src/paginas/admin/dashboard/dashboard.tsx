@@ -12,9 +12,7 @@ const LINKS = [
     { id: 'productos', label: 'Productos' },
     { id: 'promociones', label: 'Promociones' },
     { id: 'extras', label: 'Extras' },
-    { id: 'entradas', label: 'Entradas' },
-    { id: 'notificaciones', label: 'Notificaciones' },
-    { id: 'historiales', label: 'Historiales' }
+    { id: 'entradas', label: 'Entradas' }
 ];
 
 export default function Dashboard() {
@@ -50,7 +48,6 @@ export default function Dashboard() {
                         {activeTab === "extras" && (<ExtrasDashboard />)}
                         {activeTab==="entradas" && (<EntradasDashboard />)}
                         {activeTab==="notificaciones" && (<NotificacionesDashboard productos={[]} pedidos={[]} />)}
-                        {activeTab==="historiales" && (<HistorialesDashboard />)}
                     </div>
                 </div>
             </div>

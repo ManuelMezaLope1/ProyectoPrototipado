@@ -41,6 +41,27 @@ export default function Catalogo() {
     const editarProducto = () => { };
     const verDetalles = () => { };
 
+    const handleCategoriaChange = (categoria: string) =>
+    setFilters((prev: any) => ({
+        ...prev,
+        categories: prev.categories.includes(categoria)
+            ? prev.categories.filter((c: string) => c !== categoria)
+            : [...prev.categories, categoria],
+    }));
+
+const handleTallaChange = (talla: string) =>
+    setFilters((prev: any) => ({
+        ...prev,
+        sizes: prev.sizes.includes(talla)
+            ? prev.sizes.filter((t: string) => t !== talla)
+            : [...prev.sizes, talla],
+    }));
+
+const handlePrecioChange = (precio: number) =>
+    setFilters((prev: any) => ({ ...prev, maxPrice: precio }));
+
+const handleReset = () =>
+    setFilters({ categories: [], sizes: [], maxPrice: PRICE_RANGE.max });
     // Cargar productos
     useEffect(() => {
         async function cargarDatos() {

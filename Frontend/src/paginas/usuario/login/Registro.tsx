@@ -4,6 +4,7 @@ import { useAuth } from '../../../contexto/AuthContexto';
 import { isEmail, isPasswordOk, isPhone } from '../../../data/Validadores';
 import AuthShell from './variables/AuthShell';
 import Field, { inputClass, PasswordInput } from '../../../data/Field';
+import { login } from '../../../servicios/auth/AuthServicio';
 
 
 export default function Registro() {
@@ -51,14 +52,25 @@ export default function Registro() {
 
     setLoading(true);
     const res = await register(form);
-    if (res.ok) {
-      navigate(from, { replace: true });
-    } else {
+
+    if (!res.ok) {
       setLoading(false);
       if (res.field) setErrors({ [res.field]: res.error });
       else setFormError(res.error);
+      return;
     }
-  };
+
+    // Auto-login para que /cuenta tenga sesión
+    const sesion = await login({ username: form.username, password: form.password });
+    setLoading(false);
+
+    if (sesion.ok) {
+      navigate('/cuenta', { replace: true });
+    } else {
+      // Cuenta creada pero el login falló: manda al login
+      navigate('/login', { replace: true });
+    }
+};
 
   return (
     <AuthShell

@@ -11,19 +11,19 @@ export default function ColectionFeature({ collection }: Collection) {
         <>
             <article className="grid overflow-hidden lg:grid-cols-[5fr_3fr]">
                 <div className="h-[420px] bg-sara-sand md:h-[560px] lg:h-auto lg:min-h-[640px] xl:min-h-[760px]">
-                    <img src={collection.imagen?.url.startsWith("http")
-                        ? collection.imagen?.url
-                        : `${import.meta.env.VITE_API_URL}${collection.imagen?.url}`
+                    <img src={collection?.imagen?.url.startsWith("http")
+                        ? collection?.imagen?.url
+                        : `${import.meta.env.VITE_API_URL}${collection?.imagen?.url}`
                     }
-                        alt={collection.titulo}
+                        alt={collection?.titulo}
                         className="h-full w-full object-cover"
                     />
                 </div>
 
                 <div className="flex flex-col justify-center bg-sara-dark px-8 py-14 text-white md:px-14 lg:px-[68px]">
-                    <h2 className="mt-5 text-4xl tracking-[-0.02em]">{collection.titulo}</h2>
-                    <p className="mt-6 max-w-md text-[15px] leading-7 text-white/70">{collection.descripcion}</p>
-                    <Link to={collectionLink(collection.id)} className="mt-10 inline-flex items-center justify-between gap-6 self-stretch bg-black px-8 py-5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-white hover:text-sara-ink md:self-start md:justify-center">
+                    <h2 className="mt-5 text-4xl tracking-[-0.02em]">{collection?.titulo}</h2>
+                    <p className="mt-6 max-w-md text-[15px] leading-7 text-white/70">{collection?.descripcion}</p>
+                    <Link to={collectionLink(collection?.id)} className="mt-10 inline-flex items-center justify-between gap-6 self-stretch bg-black px-8 py-5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-white hover:text-sara-ink md:self-start md:justify-center">
                         Ver la colección
                         <ArrowRight size={18} strokeWidth={1.8} />
                     </Link>
