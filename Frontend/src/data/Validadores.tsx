@@ -12,7 +12,7 @@ export const isPasswordOk = (pw) => pw.length >= 8 && /[A-Za-z]/.test(pw) && /\d
 // 0 (muy débil) a 4 (fuerte)
 export function passwordStrength(pw) {
   let score = 0;
-  if (pw.length >= 8) score += 1;
+  if (pw?.length >= 8) score += 1;
   if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score += 1;
   if (/\d/.test(pw)) score += 1;
   if (/[^A-Za-z0-9]/.test(pw)) score += 1;

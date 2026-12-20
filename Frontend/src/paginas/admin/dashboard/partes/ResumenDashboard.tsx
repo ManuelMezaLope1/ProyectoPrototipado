@@ -1,7 +1,11 @@
-import { Book } from "lucide-react";
-import type { CSSProperties } from "react";
+import { BadgePercent, Book, Package } from "lucide-react";
+import { useEffect, useState, type CSSProperties } from "react";
 import GraficoHistorico from "../graficos/Historico";
 import UltimosMovimientos from "./PaginaDashboard/UltimosMovimientos";
+import { Cargando } from "../../../../componentes/extra/Cargando";
+import { obtenerProductoCompletoPorFiltros, obtenerProductos } from "../../../../servicios/productos/ProductoServicio";
+import { obtenerCategorias } from "../../../../servicios/categorias/CategoriaServicio";
+import { obtenerPromociones } from "../../../../servicios/promociones/PromocionServicio";
 
 const estilos: Record<string, CSSProperties> = {
     kpiGrid: {
@@ -64,38 +68,78 @@ const estilos: Record<string, CSSProperties> = {
     }
 };
 
-const indicadores = [
-    { id: 1, valor: 2, label: 'productos' },
-    { id: 2, valor: 1, label: 'categorias' },
-    { id: 3, valor: 1, label: 'promociones' },
-];
-
 export default function ResumenDashboard() {
+    const [loading, setLoading] = useState(false);
+    const [productos, setProductos]=useState<any>(null);
+    const [categorias, setCategorias]=useState<any>(null);
+    const [promociones, setPromociones]=useState<any>(null);
+
+    useEffect(() => {
+        async function cargarDatos() {
+            try {
+                setLoading(true);
+
+                const [dataProductos, dataCategorias, dataPromociones]=await Promise.all([
+                    obtenerProductos(),
+                    obtenerCategorias(),
+                    obtenerPromociones()
+                ])
+
+                setProductos(dataProductos);
+                setCategorias(dataCategorias);
+                setPromociones(dataPromociones);
+
+                await new Promise(resolve => setTimeout(resolve, 150));
+                await new Promise(resolve => setTimeout(resolve, 1500));
+            } catch (error) {
+                console.error(error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        cargarDatos();
+    }, [])
+
+    const indicadores = [
+        { id: 1, valor: productos?.length ?? 0, label: 'productos', icon: Package },
+        { id: 2, valor: categorias?.length ?? 0, label: 'categorias', icon: Book },
+        { id: 3, valor: promociones?.length ?? 0, label: 'promociones', icon: BadgePercent },
+    ];
+
     return (
         <>
-            <div style={estilos.kpiGrid}>
-                {indicadores.map((item) => (
-                    <div key={item.id} style={estilos.kpiCard}>
-                        <span style={estilos.kpiIcon}>
-                            <Book size={24} strokeWidth={1.5} />
-                        </span>
+            {loading ? (
+                <div className="flex items-center justify-center mt-5">
+                    <Cargando mensaje="Cargando resumen..." />
+                </div>
+            ) : (
+                <>
+                    <div style={estilos.kpiGrid}>
+                        {indicadores.map((item) => (
+                            <div key={item.id} style={estilos.kpiCard}>
+                                <span style={estilos.kpiIcon}>
+                                    <item.icon size={24} strokeWidth={1.5} />
+                                </span>
 
-                        <div style={estilos.kpiBody}>
-                            <h3 style={estilos.kpiCardH3}>
-                                {item.valor}
-                            </h3>
+                                <div style={estilos.kpiBody}>
+                                    <h3 style={estilos.kpiCardH3}>
+                                        {item.valor}
+                                    </h3>
 
-                            <span style={estilos.kpiLabel}>
-                                {item.label}
-                            </span>
-                        </div>
+                                    <span style={estilos.kpiLabel}>
+                                        {item.label}
+                                    </span>
+                                </div>
+                            </div>
+                        ))}
                     </div>
-                ))}
-            </div>
 
-            <GraficoHistorico></GraficoHistorico>
-            <br />
-            <UltimosMovimientos ultimasEntradas={[]} ultimasSalidas={[]}></UltimosMovimientos>
+                    <GraficoHistorico></GraficoHistorico>
+                    <br />
+                    <UltimosMovimientos ultimasEntradas={[]} ultimasSalidas={[]}></UltimosMovimientos>
+                </>
+            )}
         </>
     )
 }

@@ -50,7 +50,7 @@ export default function Dashboard() {
                         {activeTab === "extras" && (<ExtrasDashboard />)}
                         {activeTab==="entradas" && (<EntradasDashboard />)}
                         {activeTab==="notificaciones" && (<NotificacionesDashboard productos={[]} pedidos={[]} />)}
-                        {activeTab==="historiales" && (<HistorialesDashboard />)}
+                        {activeTab==="historiales" && (<HistorialesDashboard/>)}
                     </div>
                 </div>
             </div>

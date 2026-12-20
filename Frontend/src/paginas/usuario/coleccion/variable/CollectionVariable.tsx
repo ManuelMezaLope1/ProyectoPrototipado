@@ -9,45 +9,6 @@ export const COLLECTIONS_INTRO = {
   text: 'Descubre selecciones pensadas para combinar fácilmente, renovar tu estilo y vestir a toda la familia.',
 };
 
-// `featured: true` => bloque grande con panel oscuro. Las demás se alternan imagen izquierda/derecha.
-export const COLLECTIONS = [
-  {
-    id: 'nuevos-comienzos',
-    number: '01',
-    title: 'Nuevos comienzos',
-    text: 'Siluetas relajadas, capas ligeras y una paleta serena. Una colección creada para construir looks actuales sin complicaciones.',
-    image: '/inicio/hero.webp',
-    featured: true,
-    cta: 'Ver la colección',
-  },
-  {
-    id: 'esenciales-urbanos',
-    number: '02',
-    title: 'Esenciales urbanos',
-    text: 'Prendas cómodas y versátiles para acompañar el ritmo de cada día.',
-    image: '/inicio/ropa.webp',
-    grayscale: true,
-    cta: 'Explorar productos',
-  },
-  {
-    id: 'neutros-de-temporada',
-    number: '03',
-    title: 'Neutros de temporada',
-    text: 'Una selección de texturas suaves y tonos fáciles de combinar.',
-    image: '/producto/ropa1.webp',
-    grayscale: true,
-    cta: 'Explorar productos',
-  },
-  {
-    id: 'pequenos-con-estilo',
-    number: '04',
-    title: 'Pequeños con estilo',
-    text: 'Básicos resistentes y modernos para los más pequeños de la familia.',
-    image: '/producto/ropa2.webp',
-    cta: 'Explorar productos',
-  },
-];
-
 export const COLLECTIONS_CTA = {
   eyebrow: 'Tu estilo, a tu manera',
   title: 'Encuentra las prendas que hablan de ti.',
@@ -67,5 +28,4 @@ export const PRODUCT_COLLECTION = {
   8: 'esenciales-urbanos',
 };
 
-export const getCollectionById = (id:any) => COLLECTIONS.find((c) => c.id === id);
 export const collectionLink = (id:any) => `/catalogo?coleccion=${id}`;

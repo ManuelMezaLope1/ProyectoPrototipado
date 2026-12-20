@@ -1,8 +1,29 @@
 import { Link } from "react-router";
 import { PROMO_FEATURE, PROMOS_INTRO } from "../variables/PromotionVariable";
 import PromoFeature from "../variables/PromoFeature";
+import type { DetallesPromocion } from "../../../../servicios/promociones/interfaz/PromocionInterfaz";
+import { useEffect, useState } from "react";
+import { obtenerPromociones } from "../../../../servicios/promociones/PromocionServicio";
 
 export default function HeaderPromocion() {
+    const [promociones, setPromociones] = useState<DetallesPromocion>();
+
+    useEffect(() => {
+        async function cargarDatos() {
+            try {
+                const [dataPromociones] = await Promise.all([
+                    obtenerPromociones(),
+                ]);
+
+                setPromociones(dataPromociones[0]);
+            } catch (error) {
+                console.error("Error al cargar datos:", error);
+            }
+        }
+
+        cargarDatos();
+    }, []);
+
     return (
         <>
             <div className="page-container">
@@ -23,7 +44,7 @@ export default function HeaderPromocion() {
                 </header>
 
                 <div className="mt-16 md:mt-20">
-                    <PromoFeature promo={PROMO_FEATURE} />
+                    <PromoFeature promociones={promociones} />
                 </div>
             </div>
         </>

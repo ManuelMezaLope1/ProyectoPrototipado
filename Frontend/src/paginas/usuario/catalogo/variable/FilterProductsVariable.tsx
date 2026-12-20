@@ -1,51 +1,86 @@
-// Búsqueda, filtros y orden del catálogo (funciones puras).
+import type { ProductoCompleto } from "../../../../servicios/productos/interfaz/ProductoInterfaz";
 
-import { useState } from "react";
+const normalize = (text: string = "") =>text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
-const normalize = (text = '') =>
-    text
-        .toString()
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
-        .toLowerCase()
-        .trim();
+interface Filtros {
+    categorias: string[];
+    tallas: string[];
+    precioMaximo: number;
+    query?: string;
+}
 
-export function filterProducts(
-    list: any,
-    { query = '', maxPrice = Infinity }
-) {
-    const [ids, setIds] = useState<(string | number)[] | null>(null);
-    const [cats, setCats] = useState<string[]>([]);
-    const [sizes, setSizes] = useState<string[]>([]);
-    const [colors, setColors] = useState<string[]>([]);
+export function filterProducts( productos: ProductoCompleto[],
+    filtros: Filtros
+): ProductoCompleto[] {
+
+    const { categorias, tallas, precioMaximo, query = "" } = filtros;
 
     const terms = normalize(query).split(/\s+/).filter(Boolean);
 
-    return list.filter((p: any) => {
-        if (ids && !ids.includes(p.id)) return false;
-        if (cats.length && !cats.includes(p.category)) return false;
-        if (sizes.length && !p.sizes.some((s: any) => sizes.includes(s))) return false;
-        if (colors.length && !p.colors.some((c: any) => colors.includes(c))) return false;
-        if (p.price > maxPrice) return false;
+    return productos.filter((producto) => {
 
-        if (terms.length) {
-            const haystack = normalize(`${p.name} ${p.eyebrow} ${p.description} ${p.colors.join(' ')}`);
-            return terms.every((t) => haystack.includes(t));
+        // Categorías
+        if (
+            categorias?.length > 0 &&
+            !categorias.some(
+                categoria => normalize(categoria) === normalize(producto.categoria)
+            )
+        ) {
+            return false;
         }
+
+        // Tallas
+        const tallasProducto = producto.tallas
+            .split(",")
+            .map(t => normalize(t));
+
+        if (
+            tallas?.length > 0 &&
+            !tallas.some(talla => tallasProducto.includes(normalize(talla)))
+        ) {
+            return false;
+        }
+
+        // Precio de venta
+        if (producto.precioVenta > precioMaximo) {
+            return false;
+        }
+
+        // Búsqueda por nombre, descripción, categoría y material
+        if (terms?.length > 0) {
+            const contenido = normalize(
+                `${producto.nombre} ${producto.descripcion} ${producto.categoria} ${producto.material}`
+            );
+
+            if (!terms.every(term => contenido.includes(term))) {
+                return false;
+            }
+        }
+
         return true;
     });
 }
 
-export function sortProducts(list: any, sortId: any) {
-    const copy = [...list];
+export function sortProducts(
+    productos: ProductoCompleto[],
+    sortId: string
+): ProductoCompleto[] {
+
+    const copy = [...productos];
+
     switch (sortId) {
-        case 'precio-asc':
-            return copy.sort((a, b) => a.price - b.price);
-        case 'precio-desc':
-            return copy.sort((a, b) => b.price - a.price);
-        case 'nombre':
-            return copy.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+        case "precio-asc":
+            return copy.sort((a, b) => a.precioVenta - b.precioVenta);
+
+        case "precio-desc":
+            return copy.sort((a, b) => b.precioVenta - a.precioVenta);
+
+        case "nombre":
+            return copy.sort((a, b) =>
+                a.nombre.localeCompare(b.nombre, "es")
+            );
+
         default:
-            return copy; // relevancia = orden original
+            return copy;
     }
 }

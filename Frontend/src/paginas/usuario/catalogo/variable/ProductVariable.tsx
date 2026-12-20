@@ -20,10 +20,10 @@ export const COLORS = [
 export const PRICE_RANGE = { min: 50, max: 300, step: 10 };
 
 export const SORT_OPTIONS = [
-  { id: 'relevancia', label: 'Relevancia' },
+  { id: 'nombre A-Z', label: 'Nombre (A–Z)' },
+  { id: 'nombre Z-A', label: 'Nombre (Z–A)' },
   { id: 'precio-asc', label: 'Precio: menor a mayor' },
-  { id: 'precio-desc', label: 'Precio: mayor a menor' },
-  { id: 'nombre', label: 'Nombre (A–Z)' },
+  { id: 'precio-desc', label: 'Precio: mayor a menor' }
 ];
 
 export const products = [

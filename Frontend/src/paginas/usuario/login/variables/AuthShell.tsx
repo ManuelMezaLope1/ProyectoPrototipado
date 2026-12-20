@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
+import type { AuthShellInterfaz } from '../../../../interfaz/global/AuthShellInterfaz';
 
 const PERKS = [
   'Sigue el estado de tus pedidos y reservas',
@@ -7,8 +8,7 @@ const PERKS = [
   'Compra más rápido en cada visita',
 ];
 
-// Estructura común de Ingresar / Registro / Recuperar contraseña.
-export default function AuthShell({ eyebrow, title, subtitle, children, footer }) {
+export default function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthShellInterfaz) {
   return (
     <div className="mx-auto grid w-full max-w-[1900px] lg:min-h-[640px] lg:grid-cols-[5fr_6fr]">
       <aside className="hidden flex-col justify-between bg-sara-cream px-14 py-16 lg:flex xl:px-24">

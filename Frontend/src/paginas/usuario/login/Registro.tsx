@@ -4,6 +4,7 @@ import { useAuth } from '../../../contexto/AuthContexto';
 import { isEmail, isPasswordOk, isPhone } from '../../../data/Validadores';
 import AuthShell from './variables/AuthShell';
 import Field, { inputClass, PasswordInput } from '../../../data/Field';
+import { login } from '../../../servicios/auth/AuthServicio';
 
 
 export default function Registro() {
@@ -14,10 +15,10 @@ export default function Registro() {
   const prefill = location.state?.prefill ?? {};
 
   const [form, setForm] = useState({
-    name: prefill.name ?? '',
-    lastName: prefill.lastName ?? '',
-    email: prefill.email ?? '',
-    phone: prefill.phone ?? '',
+    nombre: prefill.nombre ?? '',
+    apellido: prefill.apellido ?? '',
+    username: prefill.username ?? '',
+    celular: prefill.celular ?? '',
     password: '',
     confirm: '',
     terms: false,
@@ -28,14 +29,14 @@ export default function Registro() {
 
   if (isAuthenticated && !loading) return <Navigate to={from} replace />;
 
-  const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
+  const set = (field: any) => (e: any) => setForm((f) => ({ ...f, [field]: e.target.value }));
 
   const validate = () => {
     const e = {};
-    if (form.name.trim().length < 2) e.name = 'Ingresa tu nombre.';
-    if (form.lastName.trim().length < 2) e.lastName = 'Ingresa tus apellidos.';
-    if (!isEmail(form.email)) e.email = 'Ingresa un correo válido.';
-    if (!isPhone(form.phone)) e.phone = 'Ingresa un celular de 9 dígitos (ej. 987 654 321).';
+    if (form.nombre.trim().length < 2) e.nombre = 'Ingresa tu nombre.';
+    if (form.apellido.trim().length < 2) e.apellido = 'Ingresa tus apellidos.';
+    if (!isEmail(form.username)) e.username = 'Ingresa un correo válido.';
+    if (!isPhone(form.celular)) e.celular = 'Ingresa un celular de 9 dígitos (ej. 987 654 321).';
     if (!isPasswordOk(form.password)) e.password = 'Mínimo 8 caracteres, con letras y números.';
     if (form.confirm !== form.password) e.confirm = 'Las contraseñas no coinciden.';
     if (!form.terms) e.terms = 'Debes aceptar los términos y la política de privacidad.';
@@ -51,14 +52,25 @@ export default function Registro() {
 
     setLoading(true);
     const res = await register(form);
-    if (res.ok) {
-      navigate(from, { replace: true });
-    } else {
+
+    if (!res.ok) {
       setLoading(false);
       if (res.field) setErrors({ [res.field]: res.error });
       else setFormError(res.error);
+      return;
     }
-  };
+
+    // Auto-login para que /cuenta tenga sesión
+    const sesion = await login({ username: form.username, password: form.password });
+    setLoading(false);
+
+    if (sesion.ok) {
+      navigate('/cuenta', { replace: true });
+    } else {
+      // Cuenta creada pero el login falló: manda al login
+      navigate('/login', { replace: true });
+    }
+};
 
   return (
     <AuthShell
@@ -76,79 +88,34 @@ export default function Registro() {
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Nombre" htmlFor="reg-name" error={errors.name}>
-            <input
-              id="reg-name"
-              autoComplete="given-name"
-              value={form.name}
-              onChange={set('name')}
-              className={inputClass(errors.name)}
-            />
+          <Field label="Nombre" htmlFor="reg-name" error={errors.nombre}>
+            <input type="text" id="reg-name" autoComplete="given-name" value={form.nombre} onChange={set('nombre')} className={inputClass(errors.nombre)}/>
           </Field>
-          <Field label="Apellidos" htmlFor="reg-last" error={errors.lastName}>
-            <input
-              id="reg-last"
-              autoComplete="family-name"
-              value={form.lastName}
-              onChange={set('lastName')}
-              className={inputClass(errors.lastName)}
-            />
+
+          <Field label="Apellidos" htmlFor="reg-last" error={errors.apellido}>
+            <input id="reg-last" autoComplete="family-name" value={form.apellido} onChange={set('apellido')} className={inputClass(errors.apellido)}/>
           </Field>
         </div>
 
-        <Field label="Correo electrónico" htmlFor="reg-email" error={errors.email}>
-          <input
-            id="reg-email"
-            type="email"
-            autoComplete="email"
-            value={form.email}
-            onChange={set('email')}
-            placeholder="tucorreo@ejemplo.com"
-            className={inputClass(errors.email)}
-          />
+        <Field label="Correo electrónico" htmlFor="reg-email" error={errors.username}>
+          <input id="reg-email" type="email" autoComplete="email" value={form.username} onChange={set('username')} placeholder="tucorreo@ejemplo.com" className={inputClass(errors.username)}/>
         </Field>
 
-        <Field label="Celular" htmlFor="reg-phone" error={errors.phone}>
-          <input
-            id="reg-phone"
-            type="tel"
-            autoComplete="tel"
-            value={form.phone}
-            onChange={set('phone')}
-            placeholder="987 654 321"
-            className={inputClass(errors.phone)}
-          />
+        <Field label="Celular" htmlFor="reg-phone" error={errors.celular}>
+          <input type="number" id="reg-phone" type="tel" autoComplete="tel" value={form.celular} onChange={set('celular')} placeholder="987 654 321" className={inputClass(errors.celular)}/>
         </Field>
 
         <Field label="Contraseña" htmlFor="reg-pass" error={errors.password} hint="Mínimo 8 caracteres, con letras y números.">
-          <PasswordInput
-            id="reg-pass"
-            value={form.password}
-            onChange={set('password')}
-            error={errors.password}
-            autoComplete="new-password"
-            showStrength
-          />
+          <PasswordInput id="reg-pass" value={form.password} onChange={set('password')} error={errors.password} autoComplete="new-password" showStrength/>
         </Field>
 
         <Field label="Confirmar contraseña" htmlFor="reg-confirm" error={errors.confirm}>
-          <PasswordInput
-            id="reg-confirm"
-            value={form.confirm}
-            onChange={set('confirm')}
-            error={errors.confirm}
-            autoComplete="new-password"
-          />
+          <PasswordInput id="reg-confirm" value={form.confirm} onChange={set('confirm')} error={errors.confirm} autoComplete="new-password"/>
         </Field>
 
         <div>
           <label className="flex cursor-pointer items-start gap-3 text-[12px] leading-5 text-sara-stone">
-            <input
-              type="checkbox"
-              checked={form.terms}
-              onChange={(e) => setForm((f) => ({ ...f, terms: e.target.checked }))}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-black"
-            />
+            <input type="checkbox" checked={form.terms} onChange={(e) => setForm((f) => ({ ...f, terms: e.target.checked }))} className="mt-0.5 h-4 w-4 shrink-0 accent-black"/>
             <span>
               Acepto los{' '}
               <Link to="/terminos" target="_blank" className="border-b border-sara-ink text-sara-ink">
