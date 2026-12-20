@@ -3,31 +3,34 @@ import { useEffect, useState } from "react";
 import type { ColorInterfaz } from "../../../../../servicios/colores/interfaz/ColorInterfaz";
 import { actualizarColor, eliminarColorApi, obtenerColores, registrarColor } from "../../../../../servicios/colores/ColorServicio";
 import Swal from "sweetalert2";
+import { Cargando } from "../../../../../componentes/extra/Cargando";
 
 export default function ColoresExtra() {
   const [colores, setColores] = useState<ColorInterfaz[]>([]);
   const [nombre, setNombre] = useState("");
   const [hex, setHex] = useState("");
   const [id, setId] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [guardando, setGuardando] = useState(false);
 
   useEffect(() => {
-    obtenerColores()
-      .then((data) => {
-        setColores(data);
-      })
-      .catch((error) => {
-        console.error('Error al obtener los colores:', error);
-        Swal.fire({
-          title: "Oops...",
-          icon: "warning",
-          text: "No se pudieron cargar los colores."
-        });
-      })
-      .finally(() => {
+    async function cargarDatos() {
+      try {
+        setLoading(true);
+
+        const data = await obtenerColores();
+        setColores(data)
+
+        await new Promise(resolve => setTimeout(resolve, 150));
+        await new Promise(resolve => setTimeout(resolve, 1500));
+      } catch (error) {
+        console.error(error);
+      } finally {
         setLoading(false);
-      });
+      }
+    }
+
+    cargarDatos();
   }, []);
 
   const limpiarFormulario = () => {
@@ -170,107 +173,112 @@ export default function ColoresExtra() {
   };
 
   return (
-    <div className="space-y-6">
-
-      <div>
-        <h2 className="text-2xl">Colores disponibles</h2>
-        <p className="mt-1 text-sm text-sara-stone">
-          Administra los colores que se utilizarán en el catálogo.
-        </p>
-      </div>
-
-      {/* Formulario */}
-      <form
-        onSubmit={guardarColor}
-        className="grid gap-4 border border-sara-line bg-white p-6 md:grid-cols-3"
-      >
-        <div>
-          <label className="mb-2 block text-xs font-semibold uppercase">
-            Nombre del color
-          </label>
-          <input className="input" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej. Azul" required />
+    <>
+      {loading ? (
+        <div className="flex items-center justify-center mt-5">
+          <Cargando mensaje="Cargando colores..." />
         </div>
+      ) : (
+        <>
+          <div className="space-y-6">
 
-        <div>
-          <label className="mb-2 block text-xs font-semibold uppercase">
-            Código HEX
-          </label>
-          <div className="flex gap-2">
-            <input type="color" value={hex} onChange={(e) => setHex(e.target.value)} className="h-10 w-12 cursor-pointer border border-sara-line" />
-            <input className="input" value={hex} onChange={(e) => setHex(e.target.value)} placeholder="#000000" required />
-          </div>
-        </div>
-
-        <div className="flex items-end gap-2">
-          <button type="submit" className="btn-primary flex-1">
-            {guardando
-              ? 'Guardando...'
-              : id
-                ? 'Guardar cambios'
-                : 'Agregar'}
-          </button>
-
-          {id && (
-            <button type="button" onClick={limpiarFormulario} className="btn-outline">
-              Cancelar
-            </button>
-          )}
-        </div>
-      </form>
-
-      {/* Listado de colores */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {loading ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-14">
-            <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-sara-line border-t-sara-ink" />
-            <p className="text-sm font-medium text-sara-stone">
-              Cargando colores...
-            </p>
-            <span className="text-xs text-sara-stone/70">
-              Estamos preparando la información
-            </span>
-          </div>
-        ) : colores.length === 0 ? (
-          <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-sara-cream">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-sara-stone" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 8h6M9 12h6M9 16h3" />
-              </svg>
+            <div>
+              <h2 className="text-2xl">Colores disponibles</h2>
+              <p className="mt-1 text-sm text-sara-stone">
+                Administra los colores que se utilizarán en el catálogo.
+              </p>
             </div>
 
-            <h3 className="text-sm font-semibold text-sara-ink">
-              No hay colores registrados
-            </h3>
+            <form onSubmit={guardarColor} className="grid gap-4 border border-sara-line bg-white p-6 md:grid-cols-3">
+              <div>
+                <label className="mb-2 block text-xs font-semibold uppercase">
+                  Nombre del color
+                </label>
+                <input className="input" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej. Azul" required />
+              </div>
 
-            <p className="mt-1 max-w-xs text-sm leading-relaxed text-sara-stone">
-              Todavía no tienes colores disponibles. Los colores que registres
-              aparecerán aquí.
-            </p>
-          </div>
-        ) : (
-          colores.map((color) => (
-            <div key={color.id} className="flex items-center gap-4 border border-sara-line bg-white p-4">
-              <div className="h-14 w-14 shrink-0 border border-sara-line" style={{ backgroundColor: color.hex }} />
-              <div className="min-w-0 flex-1">
-                <p className="font-medium">{color.nombre}</p>
-                <p className="text-xs text-sara-stone">{color.hex}</p>
-
-                <div className="mt-2 flex gap-3 text-xs">
-                  <button onClick={() => editarColor(color)} className="text-sara-brown hover:underline">
-                    Editar
-                  </button>
-
-                  <button onClick={() => eliminarColor(color.id)} className="text-red-600 hover:underline">
-                    Eliminar
-                  </button>
+              <div>
+                <label className="mb-2 block text-xs font-semibold uppercase">
+                  Código HEX
+                </label>
+                <div className="flex gap-2">
+                  <input type="color" value={hex} onChange={(e) => setHex(e.target.value)} className="h-10 w-12 cursor-pointer border border-sara-line" />
+                  <input className="input" value={hex} onChange={(e) => setHex(e.target.value)} placeholder="#000000" required />
                 </div>
               </div>
-            </div>
-          ))
 
-        )}
-      </div>
-    </div>
+              <div className="flex items-end gap-2">
+                <button type="submit" className="btn-primary flex-1">
+                  {guardando
+                    ? 'Guardando...'
+                    : id
+                      ? 'Guardar cambios'
+                      : 'Agregar'}
+                </button>
+
+                {id && (
+                  <button type="button" onClick={limpiarFormulario} className="btn-outline">
+                    Cancelar
+                  </button>
+                )}
+              </div>
+            </form>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {loading ? (
+                <div className="flex flex-col items-center justify-center gap-3 py-14">
+                  <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-sara-line border-t-sara-ink" />
+                  <p className="text-sm font-medium text-sara-stone">
+                    Cargando colores...
+                  </p>
+                  <span className="text-xs text-sara-stone/70">
+                    Estamos preparando la información
+                  </span>
+                </div>
+              ) : colores.length === 0 ? (
+                <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-sara-cream">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-sara-stone" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 8h6M9 12h6M9 16h3" />
+                    </svg>
+                  </div>
+
+                  <h3 className="text-sm font-semibold text-sara-ink">
+                    No hay colores registrados
+                  </h3>
+
+                  <p className="mt-1 max-w-xs text-sm leading-relaxed text-sara-stone">
+                    Todavía no tienes colores disponibles. Los colores que registres
+                    aparecerán aquí.
+                  </p>
+                </div>
+              ) : (
+                colores.map((color) => (
+                  <div key={color.id} className="flex items-center gap-4 border border-sara-line bg-white p-4">
+                    <div className="h-14 w-14 shrink-0 border border-sara-line" style={{ backgroundColor: color.hex }} />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{color.nombre}</p>
+                      <p className="text-xs text-sara-stone">{color.hex}</p>
+
+                      <div className="mt-2 flex gap-3 text-xs">
+                        <button onClick={() => editarColor(color)} className="text-sara-brown hover:underline">
+                          Editar
+                        </button>
+                        º
+                        <button onClick={() => eliminarColor(color.id)} className="text-red-600 hover:underline">
+                          Eliminar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </>
   );
 }

@@ -39,8 +39,8 @@ public class DireccionServicioImpl implements DireccionServicio {
          */
 
         @Override
-        public List<DireccionCompletaDto> obtenerTodosLasDirecciones() {
-                return direccionRepositorio.obtenerDireccionCompleta();
+        public List<DireccionCompletaDto> obtenerTodosLasDirecciones(Long usuarioId) {
+                return direccionRepositorio.obtenerDireccionCompleta(usuarioId);
         }
 
         @Override

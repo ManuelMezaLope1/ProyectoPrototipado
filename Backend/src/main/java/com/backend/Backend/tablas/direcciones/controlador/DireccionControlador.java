@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.backend.Backend.tablas.direcciones.dto.DireccionCompletaDto;
@@ -36,8 +37,8 @@ public class DireccionControlador {
     */
 
     @GetMapping("/direcciones")
-    public List<DireccionCompletaDto> listarTodosLasDirecciones() {
-        return servicio.obtenerTodosLasDirecciones();
+    public List<DireccionCompletaDto> listarTodosLasDirecciones(@RequestParam Long usuarioId) {
+        return servicio.obtenerTodosLasDirecciones(usuarioId);
     }
 
     @GetMapping("/direcciones/{id}")

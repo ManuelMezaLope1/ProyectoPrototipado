@@ -80,7 +80,10 @@ public class SecurityConfiguration {
                 "http://localhost:5173",
                 "http://localhost:5000",
                 "http://localhost:3000",
-                "http://localhost:8000"));
+                "http://localhost:8000",
+                "https://s3hlq89w-5173.brs.devtunnels.ms/",
+                "https://s3hlq89w-8080.brs.devtunnels.ms/"
+        ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);

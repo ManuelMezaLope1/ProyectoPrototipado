@@ -7,14 +7,16 @@ public class UsuarioDto {
     private Integer celular;
     private String username;
     private String rol;
+    private String password;
     
-    public UsuarioDto(Long id, String nombre, String apellido, Integer celular, String username, String rol) {
+    public UsuarioDto(Long id, String nombre, String apellido, Integer celular, String username, String rol, String password) {
         this.id = id;
         this.nombre = nombre;
         this.apellido = apellido;
         this.celular = celular;
         this.username = username;
         this.rol = rol;
+        this.password=password;
     }
 
     public Long getId() {
@@ -63,5 +65,13 @@ public class UsuarioDto {
 
     public void setRol(String rol) {
         this.rol = rol;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password= password;
     }
 }

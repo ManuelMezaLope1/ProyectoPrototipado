@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.backend.Backend.tablas.productos.dto.CantidadDto;
@@ -48,6 +49,11 @@ public class ProductoControlador {
     @GetMapping("/productos-completo/{id}")
     public ResponseEntity<ProductoCompletoDto> obtenerProductoCompletoPorId(@PathVariable Long id) {
         return ResponseEntity.ok(productoServicio.obtenerProductoCompletoPorId(id));
+    }
+
+    @GetMapping("/catalogo")
+    public ResponseEntity<List<ProductoCompletoDto>> obtenerProductoPorId(@RequestParam List<String> categorias, @RequestParam List<String> tallas, @RequestParam List<String> colores, @RequestParam Double precioVentaInicial, @RequestParam Double precioVentaFinal) {
+        return ResponseEntity.ok(productoServicio.obtenerProductosFiltrados(categorias, tallas, colores, precioVentaInicial, precioVentaFinal));
     }
 
     /*

@@ -1,6 +1,7 @@
 import Swal from 'sweetalert2';
 import type { UsuarioInterfaz } from './interfaz/UsuarioInterfaz';
 import type { LoginInterfaz } from './interfaz/LoginInterfaz';
+import { useState } from 'react';
 
 const normalizeEmail = (username: any) => username?.trim().toLowerCase();
 
@@ -25,7 +26,7 @@ export async function register({ nombre, apellido, username, celular, password }
       title: "Felicidades",
       icon: "success",
       text: "Se creó su cuenta",
-      timer: 1000,
+      timer: 1200,
       showConfirmButton: false,
     });
 
@@ -69,13 +70,6 @@ export async function login({ username, password }: LoginInterfaz) {
 
     sessionStorage.setItem('sara_token', data.token);
 
-    Swal.fire({
-      title: "Felicidades",
-      icon: "success",
-      text: "Inició sesión correctamente",
-      timer: 1000
-    });
-
     return {
       ok: true,
       user: {
@@ -97,8 +91,22 @@ export function getToken() {
   return sessionStorage.getItem('sara_token');
 }
 
+export function getRol() {
+  const token = sessionStorage.getItem('sara_token');
+  if (token) {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+
+    const rol = payload.roles?.[0];
+
+    return rol;
+  }
+}
+
 export function clearSession() {
   sessionStorage.removeItem('sara_token');
+  localStorage.removeItem("token");
+  localStorage.removeItem("usuario");
+  sessionStorage.clear();
 }
 
 export async function fetchAuth(endpoint: string, options: RequestInit = {}) {
@@ -120,21 +128,17 @@ export async function cerrarSesion() {
   const token = localStorage.getItem("token");
 
   try {
-    // Opcional: solo si tu backend tiene endpoint de logout
     if (token) {
-      await fetch(`${API_URL}/auth/logout`, {
+      await fetch(`${API_URL}/logout`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       });
     }
   } catch (error) {
     console.error("Error al cerrar sesión en el servidor:", error);
   } finally {
-    // Siempre se limpia la sesión local
-    localStorage.removeItem("token");
-    localStorage.removeItem("usuario");
-    sessionStorage.clear();
-
-    window.location.href = "/login";
+    clearSession();
   }
 }

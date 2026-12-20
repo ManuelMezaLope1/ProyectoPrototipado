@@ -73,6 +73,9 @@ export default function Login() {
         password: form.password,
       });
 
+      await new Promise(resolve => setTimeout(resolve, 150));
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
       if (res.ok) {
         navigate(from, { replace: true });
       } else {
@@ -99,7 +102,7 @@ export default function Login() {
           )}
 
           <Field label="Correo electrónico" error={errors.username}>
-            <input id="username" name="username" type="email" placeholder="correo@ejemplo.com" value={form.username} onChange={set('username')} autoComplete="email"/>
+            <input id="username" name="username" type="email" placeholder="correo@ejemplo.com" value={form.username} onChange={set('username')} autoComplete="email" />
           </Field>
 
           <div>

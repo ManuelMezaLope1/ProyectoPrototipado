@@ -26,7 +26,8 @@ public interface FavoritosRepositorio extends JpaRepository<Favoritos, Long> {
                 GROUP_CONCAT(DISTINCT i.url ORDER BY i.id SEPARATOR ', ') AS imagenes,
                 GROUP_CONCAT(DISTINCT col.id ORDER BY col.id SEPARATOR ', ') AS coloresIds,
                 GROUP_CONCAT(DISTINCT col.nombre ORDER BY col.id SEPARATOR ', ') AS colores,
-                GROUP_CONCAT(DISTINCT col.hex ORDER BY col.id SEPARATOR ', ') AS hexs FROM productos p
+                GROUP_CONCAT(DISTINCT col.hex ORDER BY col.id SEPARATOR ', ') AS hexs,
+                MIN(precio_venta) as precioMinimo, MAX(precio_venta) AS precioMaximo FROM productos p
             LEFT JOIN categorias c ON c.id = p.categoria_id
             LEFT JOIN colecciones co ON co.id = p.coleccion_id
             LEFT JOIN producto_talla pt ON pt.producto_id = p.id
@@ -51,7 +52,8 @@ public interface FavoritosRepositorio extends JpaRepository<Favoritos, Long> {
                 GROUP_CONCAT(DISTINCT i.url ORDER BY i.id SEPARATOR ', ') AS imagenes,
                 GROUP_CONCAT(DISTINCT col.id ORDER BY col.id SEPARATOR ', ') AS coloresIds,
                 GROUP_CONCAT(DISTINCT col.nombre ORDER BY col.id SEPARATOR ', ') AS colores,
-                GROUP_CONCAT(DISTINCT col.hex ORDER BY col.id SEPARATOR ', ') AS hexs FROM productos p
+                GROUP_CONCAT(DISTINCT col.hex ORDER BY col.id SEPARATOR ', ') AS hexs,
+                MIN(precio_venta) as precioMinimo, MAX(precio_venta) AS precioMaximo FROM productos p
             LEFT JOIN categorias c ON c.id = p.categoria_id
             LEFT JOIN colecciones co ON co.id = p.coleccion_id
             LEFT JOIN producto_talla pt ON pt.producto_id = p.id

@@ -1,8 +1,15 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexto/AuthContexto";
+import { getRol } from "../../servicios/auth/AuthServicio";
 
-const ProteccionRuta = () => {
+interface ProteccionRutaProps {
+    rolesPermitidos?: string[];
+}
+
+const ProteccionRuta = ({ rolesPermitidos }: ProteccionRutaProps) => {
     const { isAuthenticated } = useAuth();
+    const location = useLocation();
+    const rol = getRol();
 
     if (!isAuthenticated) {
         return (
@@ -12,6 +19,10 @@ const ProteccionRuta = () => {
                 replace
             />
         );
+    }
+
+    if (rolesPermitidos && !rolesPermitidos.includes(rol ?? "")) {
+        return <Navigate to="/inicio" replace />;
     }
 
     return <Outlet />;

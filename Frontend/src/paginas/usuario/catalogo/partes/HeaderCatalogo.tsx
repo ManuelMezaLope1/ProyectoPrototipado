@@ -2,7 +2,16 @@ import { Link } from "react-router";
 import { SORT_OPTIONS } from "../variable/ProductVariable";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 
-export default function HeaderCatalogo() {
+interface OpcionInterfaz{
+    opcion: string;
+    setOpcion: React.Dispatch<React.SetStateAction<any>>;
+}
+
+export default function HeaderCatalogo({opcion, setOpcion}: OpcionInterfaz) {
+    const elegirOpcion=(opcion: any)=>{
+        setOpcion(opcion);
+    }
+
     return (
         <>
             <nav aria-label="Ruta" className="pt-12 text-[11px] text-sara-stone">
@@ -36,20 +45,19 @@ export default function HeaderCatalogo() {
                     <SlidersHorizontal size={16} /> Filtros
                 </button>
 
-                <label className="ml-auto flex items-center gap-3 text-[11px] text-sara-stone">
-                    Ordenar por:
+                <label className="ml-auto flex items-center gap-3 text-xs text-sara-stone">
+                    <span className="whitespace-nowrap">Ordenar por:</span>
+
                     <span className="relative">
-                        <select className="cursor-pointer appearance-none bg-transparent pr-7 text-[11px] font-semibold text-sara-ink outline-none">
+                        <select onChange={(e)=>elegirOpcion(e.target.value)} className="cursor-pointer appearance-none min-w-[150px] border border-sara-line bg-sara-cream px-4 py-2.5 pr-10 text-xs font-medium text-sara-ink outline-none transition-all duration-200 hover:border-sara-brown focus:border-sara-brown focus:ring-1 focus:ring-sara-brown/20">
                             {SORT_OPTIONS.map((o) => (
                                 <option key={o.id} value={o.id}>
                                     {o.label}
                                 </option>
                             ))}
                         </select>
-                        <ChevronDown
-                            size={16}
-                            className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2"
-                        />
+
+                        <ChevronDown size={15} strokeWidth={1.5} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sara-stone"/>
                     </span>
                 </label>
             </div>

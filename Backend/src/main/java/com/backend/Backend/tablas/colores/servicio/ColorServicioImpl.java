@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import com.backend.Backend.excepcion.ResourceNotFoundException;
+import com.backend.Backend.tablas.colores.dto.ColorDto;
 import com.backend.Backend.tablas.colores.entidad.Color;
 import com.backend.Backend.tablas.colores.repositorio.ColorRepositorio;
 
@@ -25,16 +26,14 @@ public class ColorServicioImpl implements ColorServicio{
     */
 
     @Override
-    public List<Color> obtenerTodosLosColores(){
-        return colorRepositorio.findAll();
+    public List<ColorDto> obtenerTodosLosColores(){
+        return colorRepositorio.obtenerColores();
     }
 
     @Override
     public Color obtenerColorPorId(@PathVariable Long id) {
         return colorRepositorio.findById(id).orElseThrow(() ->new ResourceNotFoundException("No existe el color con el id: " + id));
     }
-
-    
 
     /*
     ==================================================================================================================================================

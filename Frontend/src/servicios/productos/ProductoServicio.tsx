@@ -26,6 +26,26 @@ export async function obtenerProductoCompletoPorId(id: number): Promise<Producto
     return response.json();
 }
 
+export async function obtenerProductoCompletoPorFiltros(categorias: string[], tallas: string[], colores: string[], precioVentaInicial: number, precioVentaFinal: number): Promise<ProductoCompleto[]> {
+    const params = new URLSearchParams({
+        categorias: categorias?.join(","),
+        tallas: tallas?.join(","),
+        colores: colores?.join(","),
+        precioVentaInicial: String(precioVentaInicial),
+        precioVentaFinal: String(precioVentaFinal)
+    });
+
+    const response = await fetch(
+        `${API_URL}/api/v1/public/catalogo?${params.toString()}`
+    );
+
+    if (!response.ok) {
+        throw new Error("No se pudieron obtener los detalles del producto filtros.");
+    }
+
+    return response.json();
+}
+
 export async function registrarProducto(producto: ProductoRequest): Promise<ProductoInterfaz> {
     const response = await fetch(
         `${API_URL}/api/v1/public/productos`,

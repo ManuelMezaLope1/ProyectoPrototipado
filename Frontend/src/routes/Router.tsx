@@ -21,7 +21,9 @@ import Check from "../paginas/usuario/checkout/Check";
 
 const routes = createBrowserRouter([
     {
-        path: '', Component: App, children: [
+        path: '',
+        Component: App,
+        children: [
             /*
             ============================================================
             =                       Para Usuarios                      =
@@ -36,28 +38,41 @@ const routes = createBrowserRouter([
             { path: 'login', Component: Login },
             { path: 'registro', Component: Registro },
             { path: '*', Component: NotFound },
+
+            /*
+            ============================================================
+            =                 Para Usuarios Autenticados                =
+            ============================================================
+            */
             {
                 Component: ProteccionRuta,
                 children: [
                     { path: 'favoritos', Component: Favoritos },
                     { path: 'carrito', Component: Carro },
-                    { path: `catalogo/producto/:id`, Component: Detalles },
+                    { path: 'catalogo/producto/:id', Component: Detalles },
                     { path: 'checkout', Component: Checkout },
                     { path: 'check', Component: Check },
                     { path: 'cuenta', Component: Cuenta },
                     { path: 'pedido/:code', Component: ConfirmacionOrden },
                     { path: 'cuenta/pedidos/:code', Component: DetallesPedidos },
+                ]
+            },
 
-                    /*
-                    ============================================================
-                    =                      Para Administrador                  =
-                    ============================================================
-                    */
+            /*
+            ============================================================
+            =                      Para Administrador                  =
+            ============================================================
+            */
+            {
+                Component: () => (
+                    <ProteccionRuta rolesPermitidos={["ROLE_ADMIN"]} />
+                ),
+                children: [
                     { path: 'dashboard', Component: Dashboard },
                 ]
-            }
+            },
         ]
     }
-])
+]);
 
 export default routes;

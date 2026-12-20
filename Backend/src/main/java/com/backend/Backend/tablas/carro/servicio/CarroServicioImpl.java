@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import com.backend.Backend.tablas.carro.dto.CarroCompletoDto;
 import com.backend.Backend.tablas.carro.dto.CarroDto;
+import com.backend.Backend.tablas.carro.dto.CarroRespuestaDto;
 import com.backend.Backend.tablas.carro.entidad.Carro;
 import com.backend.Backend.tablas.carro.repositorio.CarroRepositorio;
 import com.backend.Backend.tablas.productos.entidad.Producto;
@@ -44,7 +45,7 @@ public class CarroServicioImpl implements CarroServicio{
     */
 
     @Override
-    public Carro guardarCarro(@RequestBody CarroDto dto) {
+    public CarroRespuestaDto guardarCarro(@RequestBody CarroDto dto) {
         Carro fav=new Carro();
 
         fav.setTallasSeleccionadas(dto.getTallasSeleccionadas());
@@ -56,7 +57,9 @@ public class CarroServicioImpl implements CarroServicio{
         fav.setUsuario(usuario);
         fav.setProducto(producto);
 
-        return carroRepositorio.save(fav);
+        Carro guardado= carroRepositorio.save(fav);
+
+        return new CarroRespuestaDto(guardado.getId(), guardado.getColoresSeleccionados(), guardado.getTallasSeleccionadas(), guardado.getUsuario().getId(), guardado.getProducto().getId());
     }
 
     /*

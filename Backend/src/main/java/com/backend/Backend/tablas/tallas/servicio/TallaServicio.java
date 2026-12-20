@@ -6,7 +6,7 @@ import com.backend.Backend.tablas.tallas.dto.TallaDto;
 import com.backend.Backend.tablas.tallas.entidad.Talla;
 
 public interface TallaServicio {
-    List<Talla> obtenerTodasLasTallas();
+    List<TallaDto> obtenerTodasLasTallas();
     List<TallaDto> obtenerTodasLasTallasPorTipo(String tipoTalla);
     Talla obtenerTallaPorId(Long id);
 

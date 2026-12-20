@@ -16,4 +16,10 @@ public interface TallaRepositorio extends JpaRepository<Talla, Long>{
             ORDER BY talla ASC;
             """, nativeQuery = true)
     List<TallaDto> obtenerTallasPorTipo(@Param("tipoTalla") String tipoTalla);
+
+    @Query(value="""
+            SELECT id, talla, tipo_talla FROM tallas 
+            ORDER BY tipo_talla ASC;
+            """, nativeQuery = true)
+    List<TallaDto> obtenerTallas();
 }

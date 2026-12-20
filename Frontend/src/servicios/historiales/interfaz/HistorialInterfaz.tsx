@@ -48,10 +48,25 @@ export interface HistorialEntradaRequest{
     total: number;
 }
 
-export interface ProductoEntradaRequest{
-    productpId: number;
+export interface ProductoEntradaRegistro {
+    productoId: number;
     cantidad: number;
     total: number;
+}
+
+export interface ProductoEntradaRequest{
+    productoId: number;
+    cantidad: number;
+    total: number;
+}
+
+export interface DetallesHistorialEntrada{
+    id: any;
+    nombre: string;
+    categoria: string;
+    cantidad: number;
+    total: number;
+    imagenes: string;
 }
 
 export interface VentaInterfaz{
@@ -86,4 +101,40 @@ export interface HistorialSalidaRequest{
     venta: any;
     cantidad: number;
     total: number;
+}
+
+export interface DetallesHistorialSalida{
+    id: any;
+    nombre: string;
+    categoria: string;
+    cantidad: number;
+    total: number;
+    imagenes: string;
+    metodoPago: string;
+    direccion: string;
+    usuario: string;
+    estadoVenta: string;
+    username: string;
+}
+
+export interface PedidoInterfaz{
+    id?: number;
+    direccion: string;
+    fecha: string;
+    metodoPago: string;
+    estadoVenta: string;
+    usuarioId: any;
+    cantidadProductos: number;
+    total: number;
+    productoId: any;
+    imagenesIds: any;
+    imagenes: string;
+}
+
+export interface PrincipalHistorial{
+    id: number;
+    fecha: string;
+    total: number;
+    cantidadProductos: number;
+    cantidadUnidades: number;
 }

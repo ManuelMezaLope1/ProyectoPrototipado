@@ -148,10 +148,6 @@ export default function Detalles() {
     const coloresString = colors.join(", ");
 
     const agregarCarro = async (idProductoCarro: number) => {
-        console.log(idProductoCarro)
-        console.log("Tallas: " + tallasString)
-        console.log("Colores: " + coloresString)
-
         if(tallasString.length===0){
             Swal.fire({
                 title: "Oops...",

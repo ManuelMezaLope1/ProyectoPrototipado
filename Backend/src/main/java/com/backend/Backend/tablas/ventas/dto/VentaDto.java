@@ -7,12 +7,14 @@ public class VentaDto {
     private String direccion;
     private Long metodoPagoId;
     private LocalDate fecha;
+    private String estadoVenta;
     
-    public VentaDto(Long usuarioId, String direccion, Long metodoPagoId, LocalDate fecha) {
+    public VentaDto(Long usuarioId, String direccion, Long metodoPagoId, LocalDate fecha, String estadoVenta) {
         this.usuarioId = usuarioId;
         this.direccion = direccion;
         this.metodoPagoId = metodoPagoId;
         this.fecha = fecha;
+        this.estadoVenta = estadoVenta;
     }
 
     public Long getUsuarioId() {
@@ -45,5 +47,13 @@ public class VentaDto {
 
     public void setFecha(LocalDate fecha) {
         this.fecha = fecha;
+    }
+
+    public String getEstadoVenta() {
+        return estadoVenta;
+    }
+
+    public void setEstadoVenta(String estadoVenta) {
+        this.estadoVenta = estadoVenta;
     }
 }

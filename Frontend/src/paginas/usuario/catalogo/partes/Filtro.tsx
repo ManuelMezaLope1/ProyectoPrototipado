@@ -6,6 +6,7 @@ import { obtenerTallasPorTipo } from "../../../../servicios/tallas/TallaServicio
 import { Shirt, SportShoe } from "lucide-react";
 import type { ColorInterfaz } from "../../../../servicios/colores/interfaz/ColorInterfaz";
 import { obtenerColores } from "../../../../servicios/colores/ColorServicio";
+import { obtenerProductos } from "../../../../servicios/productos/ProductoServicio";
 
 type Seccion = "ropa" | "calzado";
 
@@ -21,20 +22,6 @@ export interface ProductFilters {
     maxPrice: number;
 }
 
-interface FiltroProps {
-    categoriasSeleccionadas: string[];
-    tallasSeleccionadas: string[];
-    coloresSeleccionados: string[];
-    precioMaximo: number;
-    precioTope: number;
-
-    onCategoriaChange: (categoria: string) => void;
-    onTallaChange: (talla: string) => void;
-    onColorChange: (color: string) => void;
-    onPrecioChange: (precio: number) => void;
-    onReset: () => void;
-}
-
 const ORDEN_TALLAS = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 
 const ordenarTallas = (tallas: TallaInterfaz[]) =>
@@ -45,34 +32,47 @@ const ordenarTallas = (tallas: TallaInterfaz[]) =>
         return a.talla.localeCompare(b.talla, undefined, { numeric: true });
     });
 
-export default function Filtro({
-    categoriasSeleccionadas,
-    tallasSeleccionadas,
-    coloresSeleccionados,
-    precioMaximo,
-    precioTope,
-    onCategoriaChange,
-    onTallaChange,
-    onColorChange,
-    onPrecioChange,
-    onReset,
-}: FiltroProps) {
+interface Filters {
+    categories: string[];
+    sizes: string[];
+    colors: string[];
+    minPrice: number;
+    maxPrice: number;
+}
+
+interface FiltroProps {
+    filters: Filters;
+    setFilters: React.Dispatch<React.SetStateAction<Filters>>;
+}
+
+export default function Filtro({ filters, setFilters }: FiltroProps) {
+
     const [seccion, setSeccion] = useState<Seccion>("ropa");
 
     const [categorias, setCategorias] = useState<CategoriaInterfaz[]>([]);
     const [tallasRopa, setTallasRopa] = useState<TallaInterfaz[]>([]);
     const [tallasCalzado, setTallasCalzado] = useState<TallaInterfaz[]>([]);
     const [colores, setColores] = useState<ColorInterfaz[]>([]);
+    const [precioMinimo, setPrecioMinimo] = useState<number | null>(null);
+    const [precioMaximo, setPrecioMaximo] = useState<number | null>(null);
+
+    // ============================================================
+    // CARGAR DATOS
+    // ============================================================
 
     useEffect(() => {
         async function cargarDatos() {
             try {
-                const [dataCategorias, dataColores, datosRopa, datosCalzado] = await Promise.all([
+                const [dataCategorias, dataColores, datosRopa, datosCalzado, datosProductos] = await Promise.all([
                     obtenerCategorias(),
                     obtenerColores(),
                     obtenerTallasPorTipo("Ropa"),
                     obtenerTallasPorTipo("Calzado"),
+                    obtenerProductos()
                 ]);
+
+                const precioAlto = datosProductos.map(pm => pm.precioMaximo).sort((a, b) => b - a)
+                setPrecioMaximo(precioAlto[0])
 
                 setCategorias(dataCategorias);
                 setColores(dataColores);
@@ -86,13 +86,67 @@ export default function Filtro({
         cargarDatos();
     }, []);
 
-    const tallasVisibles = seccion === "ropa" ? tallasRopa : tallasCalzado;
+    // ============================================================
+    // SELECCIONAR CATEGORÍAS, TALLAS Y COLORES
+    // ============================================================
+
+    const elegirFiltros = ( tipo: "categories" | "sizes" | "colors", valor: string) => {
+        setFilters((prev: any) => {
+            const valoresActuales = Array.isArray(prev[tipo])
+                ? prev[tipo]
+                : [];
+
+            return {
+                ...prev,
+                [tipo]: valoresActuales.includes(valor)
+                    ? valoresActuales.filter((item: string) => item !== valor)
+                    : [...valoresActuales, valor]
+            };
+        });
+    };
+
+    // ============================================================
+    // SELECCIONAR TALLAS
+    // ============================================================
+
+    const elegirTalla = (talla: string) => {
+        elegirFiltros("sizes", talla);
+    };
+
+    // ============================================================
+    // SELECCIONAR PRECIO
+    // ============================================================
+
+    const elegirPrecio = (precio: number) => {
+        setFilters((prev: any) => ({
+            ...prev,
+            maxPrice: precio
+        }));
+    };
+
+    // ============================================================
+    // RESTABLECER FILTROS
+    // ============================================================
+
+    const restablecerFiltros = () => {
+        setFilters({
+            categories: [],
+            sizes: [],
+            colors: [],
+            minPrice: 0,
+            maxPrice: precioMinimo ?? 0
+        });
+    };
+
+    const tallasVisibles =
+        seccion === "ropa" ? tallasRopa : tallasCalzado;
 
     return (
         <aside aria-label="Filtros">
             <div className="mb-5 flex items-center justify-between pb-1">
                 <h2 className="text-[24px]">Filtros</h2>
-                <button type="button" onClick={onReset} className="border-b border-sara-line text-[11px] text-sara-stone">
+
+                <button type="button" onClick={restablecerFiltros} className="border-b border-sara-line text-[11px] text-sara-stone">
                     Restablecer
                 </button>
             </div>
@@ -102,13 +156,12 @@ export default function Filtro({
                     {categorias.map((c) => (
                         <li key={c.id}>
                             <label className="flex cursor-pointer items-center gap-3 text-[12px]">
-                                <input
-                                    type="checkbox"
-                                    checked={categoriasSeleccionadas?.includes(c.nombre)}
-                                    onChange={() => onCategoriaChange(c.nombre)}
-                                    className="h-4 w-4 accent-black"
-                                />
-                                <span className="flex-1">{c.nombre}</span>
+
+                                <input type="checkbox" checked={filters.categories?.includes(c.nombre)} onChange={() => elegirFiltros("categories", c.nombre)} className="h-4 w-4 accent-black" />
+
+                                <span className="flex-1">
+                                    {c.nombre}
+                                </span>
                             </label>
                         </li>
                     ))}
@@ -126,36 +179,31 @@ export default function Filtro({
                         const activo = seccion === opcion.id;
 
                         return (
-                            <button
-                                key={opcion.id}
-                                type="button"
-                                onClick={() => setSeccion(opcion.id)}
+                            <button key={opcion.id} type="button" onClick={() => setSeccion(opcion.id)}
                                 className={`flex items-center gap-3 px-5 py-3 text-xs font-semibold uppercase tracking-wider transition-colors ${activo
                                     ? "bg-sara-ink text-white"
                                     : "border border-sara-line text-sara-stone hover:bg-sara-sand"
-                                    }`}
-                            >
-                                <Icon size={17} />
-                                {opcion.nombre}
+                                    }`}>
+                                <Icon size={17} /> {opcion.nombre}
                             </button>
                         );
                     })}
                 </div>
 
                 <div className="grid grid-cols-4 gap-px">
-                    {tallasVisibles.map((s) => (
-                        <button
-                            key={s.id}
-                            type="button"
-                            onClick={() => onTallaChange(s.talla)}
-                            className={`h-14 border text-[11px] transition duration-300 ${tallasSeleccionadas?.includes(s.talla)
-                                ? "border-sara-ink bg-sara-ink text-white"
-                                : "border-sara-line hover:border-sara-ink"
-                                }`}
-                        >
-                            {s.talla}
-                        </button>
-                    ))}
+                    {tallasVisibles.map((s) => {
+                        const activo = filters.sizes?.includes(s.talla);
+
+                        return (
+                            <button key={s.id} type="button" onClick={() => elegirTalla(s.talla)}
+                                className={`h-14 border text-[11px] transition duration-300 ${activo
+                                    ? "border-sara-ink bg-sara-ink text-white"
+                                    : "border-sara-line hover:border-sara-ink"
+                                    }`}>
+                                {s.talla}
+                            </button>
+                        );
+                    })}
                 </div>
             </section>
 
@@ -166,22 +214,26 @@ export default function Filtro({
             <section title="Colores">
                 <ul className="grid grid-cols-2 gap-y-4">
                     {colores.map((c) => {
-                        const activo = coloresSeleccionados?.includes(c.nombre);
+                        const activo = filters.colors?.includes(c.nombre);
+
                         return (
                             <li key={c.id}>
-                                <button
-                                    type="button"
-                                    onClick={() => onColorChange(c.nombre)}
-                                    className="flex items-center gap-3 text-[11px] text-sara-stone"
-                                >
+                                <button type="button" onClick={() => elegirFiltros("colors", c.nombre)} className="flex items-center gap-3 text-[11px] text-sara-stone">
                                     <span
                                         className={`h-5 w-5 rounded-full border ${activo
                                             ? "ring-2 ring-sara-ink ring-offset-2 border-sara-ink"
                                             : "border-sara-line"
                                             }`}
-                                        style={{ backgroundColor: c.hex }}
-                                    />
-                                    <span className={activo ? "font-semibold text-sara-ink" : "text-sara-ink"}>
+                                        style={{
+                                            backgroundColor: c.hex
+                                        }} />
+
+                                    <span
+                                        className={
+                                            activo
+                                                ? "font-semibold text-sara-ink"
+                                                : "text-sara-ink"
+                                        }>
                                         {c.nombre}
                                     </span>
                                 </button>
@@ -196,20 +248,17 @@ export default function Filtro({
             <br />
 
             <section title="Rango de precios">
-                <input
-                    type="range"
-                    min={0}
-                    max={precioTope}
-                    step={1}
-                    value={precioMaximo}
-                    onChange={(e) => onPrecioChange(Number(e.target.value))}
-                    aria-label="Precio máximo"
-                    className="w-full accent-black"
-                />
+                <input type="range" min={precioMinimo ?? 0} max={precioMaximo ?? 0} step={1} value={filters.maxPrice} onChange={(e) => elegirPrecio(Number(e.target.value))}
+                    aria-label="Precio máximo" className="w-full accent-black" />
 
                 <div className="mt-4 flex justify-between text-[11px]">
-                    <span>S/ 0.00</span>
-                    <span className="font-semibold">Hasta S/ {Number(precioMaximo).toFixed(2)}</span>
+                    <span>
+                        S/ {filters.minPrice?.toFixed(2) ?? 0}
+                    </span>
+
+                    <span className="font-semibold">
+                        Hasta S/ {filters.maxPrice?.toFixed(2) ?? 0}
+                    </span>
                 </div>
             </section>
         </aside>

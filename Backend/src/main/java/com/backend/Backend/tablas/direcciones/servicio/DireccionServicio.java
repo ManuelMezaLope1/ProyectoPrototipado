@@ -11,7 +11,7 @@ import com.backend.Backend.tablas.direcciones.dto.DireccionRespuestaDto;
 import com.backend.Backend.tablas.direcciones.entidad.Direccion;
 
 public interface DireccionServicio {
-    List<DireccionCompletaDto> obtenerTodosLasDirecciones();
+    List<DireccionCompletaDto> obtenerTodosLasDirecciones(Long usuarioId);
     Direccion obtenerDireccionPorId(@PathVariable Long id);
     DireccionRespuestaDto actualizarDireccion(Long id, DireccionDto dto);
     DireccionRespuestaDto guardarDireccion(@RequestBody DireccionDto dto);

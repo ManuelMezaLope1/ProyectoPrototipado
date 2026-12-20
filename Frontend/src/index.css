@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* Colores y tipografías personalizadas para Sara */
 @theme {
   --color-sara-ink: #111111;
   --color-sara-stone: #6b6560;
@@ -35,7 +34,6 @@
 }
 
 @layer components {
-
   /* Texto pequeño en mayúsculas */
   .eyebrow {
     @apply inline-block border-t border-sara-ink pt-1 text-[11px] font-medium uppercase tracking-eyebrow text-sara-stone font-sans;

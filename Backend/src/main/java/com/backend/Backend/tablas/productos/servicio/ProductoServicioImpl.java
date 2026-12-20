@@ -50,6 +50,11 @@ public class ProductoServicioImpl implements ProductoServicio{
         return productoRepositorio.obtenerProductoCompletoPorId(id);
     }
 
+    @Override
+    public List<ProductoCompletoDto> obtenerProductosFiltrados(List<String> categorias, List<String> tallas, List<String> colores, Double precioVentaInicial, Double precioVentaFinal){
+        return productoRepositorio.obtenerProductosFiltrados(categorias, tallas, colores, precioVentaInicial, precioVentaFinal);
+    }
+
     /*
     ==================================================================================================================================================
     =                                                                 MÉTODO POST                                                                    =

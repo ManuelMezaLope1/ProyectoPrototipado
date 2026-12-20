@@ -54,4 +54,6 @@ export interface ProductoCompleto{
     coloresIds: string;
     colores: string;
     hexs: string;
+    precioMinimo: number;
+    precioMaximo: number;
 }

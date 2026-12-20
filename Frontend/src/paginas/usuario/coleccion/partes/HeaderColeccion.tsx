@@ -25,7 +25,6 @@ export default function HeaderColeccion() {
     }, []);
 
     const coleccion = colecciones[0];
-    console.log(coleccion)
 
     return (
         <>

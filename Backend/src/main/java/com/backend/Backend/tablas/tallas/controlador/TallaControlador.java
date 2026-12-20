@@ -35,7 +35,7 @@ public class TallaControlador {
     */
 
     @GetMapping("/tallas")
-    public List<Talla> listarTodasLasTallas() {
+    public List<TallaDto> listarTodasLasTallas() {
         return tallaServicio.obtenerTodasLasTallas();
     }
 

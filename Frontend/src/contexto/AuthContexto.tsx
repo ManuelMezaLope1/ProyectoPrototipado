@@ -47,8 +47,8 @@ export function AuthProvider({ children }: Children) {
     return res;
   }, []);
 
-  const logout = useCallback(() => {
-    auth.clearSession();
+  const logout = useCallback(async () => {
+    await auth.clearSession();
     setUser(null);
   }, []);
 

@@ -26,8 +26,8 @@ public class TallaServicioImpl implements TallaServicio{
     */
 
     @Override
-    public List<Talla> obtenerTodasLasTallas(){
-        return tallaRepositorio.findAll();
+    public List<TallaDto> obtenerTodasLasTallas(){
+        return tallaRepositorio.obtenerTallas();
     }
 
     @Override

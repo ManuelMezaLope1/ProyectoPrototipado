@@ -12,7 +12,7 @@ public interface UsuarioRepositorio extends JpaRepository<Usuario, Long>{
     Usuario findByUsername(String username);
 
     @Query(value="""
-        SELECT u.id, u.nombre, u.apellido, u.celular, u.username, r.nombre AS rol FROM usuarios u
+        SELECT u.id, u.nombre, u.apellido, u.celular, u.username, r.nombre AS rol, u.password FROM usuarios u
         JOIN usuario_rol ur ON ur.usuario_id=u.id
         JOIN rol r ON r.id=ur.rol_id
         WHERE u.username=:username

@@ -15,9 +15,9 @@ export async function obtenerDistritos(): Promise<DistritoInterfaz[]> {
     return response.json();
 }
 
-export async function obtenerDirecciones(): Promise<DireccionCompleta[]> {
+export async function obtenerDirecciones(usuarioId: number): Promise<DireccionCompleta[]> {
     const response = await fetch(
-        `${API_URL}/api/v1/public/direcciones`
+        `${API_URL}/api/v1/public/direcciones?usuarioId=${usuarioId}`
     );
 
     if (!response.ok) {

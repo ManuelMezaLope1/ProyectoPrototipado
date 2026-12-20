@@ -31,21 +31,26 @@ public class Venta {
     @Column(name="fecha")
     private LocalDate fecha;
 
+    @Column(name="estado_venta")
+    private String estadoVenta;
+
     public Venta(){}
 
-    public Venta(Long id, Usuario usuario, String direccion, MetodoPago metodoPago, LocalDate fecha) {
+    public Venta(Long id, Usuario usuario, String direccion, MetodoPago metodoPago, LocalDate fecha, String estadoVenta) {
         this.id = id;
         this.usuario = usuario;
         this.direccion = direccion;
         this.metodoPago = metodoPago;
         this.fecha = fecha;
+        this.estadoVenta=estadoVenta;
     }
 
-    public Venta(Usuario usuario, String direccion, MetodoPago metodoPago, LocalDate fecha) {
+    public Venta(Usuario usuario, String direccion, MetodoPago metodoPago, LocalDate fecha, String estadoVenta) {
         this.usuario = usuario;
         this.direccion = direccion;
         this.metodoPago = metodoPago;
         this.fecha = fecha;
+        this.estadoVenta=estadoVenta;
     }
 
     public Long getId() {
@@ -86,5 +91,13 @@ public class Venta {
 
     public void setFecha(LocalDate fecha) {
         this.fecha = fecha;
+    }
+
+    public String getEstadoVenta() {
+        return estadoVenta;
+    }
+
+    public void setEstadoVenta(String estadoVenta) {
+        this.estadoVenta= estadoVenta;
     }
 }

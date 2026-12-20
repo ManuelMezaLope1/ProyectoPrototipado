@@ -2,27 +2,34 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { CategoriaInterfaz } from '../../../../../servicios/categorias/interfaz/CategoriaInterfaz';
 import { actualizarCategoria, obtenerCategorias, registrarCategoria, eliminarCategoriaApi } from '../../../../../servicios/categorias/CategoriaServicio';
 import Swal from 'sweetalert2';
+import { Cargando } from '../../../../../componentes/extra/Cargando';
 
 export default function CategoriasExtra() {
   const [categorias, setCategorias] = useState<CategoriaInterfaz[]>([]);
   const [nombre, setNombre] = useState('');
   const [descripcion, setDescripcion] = useState('');
   const [id, setId] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [guardando, setGuardando] = useState(false);
 
   useEffect(() => {
-    obtenerCategorias()
-      .then((data) => {
+    async function cargarDatos() {
+      try {
+        setLoading(true);
+
+        const data = await obtenerCategorias();
         setCategorias(data);
-      })
-      .catch((error) => {
-        console.error('Error al obtener categorías:', error);
-        alert('No se pudieron cargar las categorías.');
-      })
-      .finally(() => {
+
+        await new Promise(resolve => setTimeout(resolve, 150));
+        await new Promise(resolve => setTimeout(resolve, 1500));
+      } catch (error) {
+        console.error(error);
+      } finally {
         setLoading(false);
-      });
+      }
+    }
+
+    cargarDatos();
   }, []);
 
   const limpiarFormulario = () => {
@@ -153,97 +160,107 @@ export default function CategoriasExtra() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl">Categorías</h2>
-        <p className="mt-1 text-sm text-sara-stone">
-          Organiza las prendas de tu catálogo.
-        </p>
-      </div>
-
-      <form onSubmit={guardarCategoria} className="grid gap-4 border border-sara-line bg-white p-6 md:grid-cols-3">
-        <div>
-          <label className="mb-2 block text-xs font-semibold uppercase">
-            Nombre
-          </label>
-
-          <input className="input" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej. Mujer" required
-          />
+    <>
+      {loading ? (
+        <div className="flex items-center justify-center mt-5">
+          <Cargando mensaje="Cargando categorias..." />
         </div>
+      ) : (
+        <>
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-2xl">Categorías</h2>
+              <p className="mt-1 text-sm text-sara-stone">
+                Organiza las prendas de tu catálogo.
+              </p>
+            </div>
 
-        <div>
-          <label className="mb-2 block text-xs font-semibold uppercase">
-            Descripción
-          </label>
+            <form onSubmit={guardarCategoria} className="grid gap-4 border border-sara-line bg-white p-6 md:grid-cols-3">
+              <div>
+                <label className="mb-2 block text-xs font-semibold uppercase">
+                  Nombre
+                </label>
 
-          <input className="input" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} placeholder="Ej. Ropa de mujer" required />
-        </div>
+                <input className="input" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej. Mujer" required
+                />
+              </div>
 
-        <div className="flex items-end gap-2">
-          <button className="btn-primary flex-1 cursor-pointer disabled:opacity-50" type="submit" disabled={guardando}>
-            {guardando
-              ? 'Guardando...'
-              : id
-                ? 'Guardar cambios'
-                : 'Agregar'}
-          </button>
+              <div>
+                <label className="mb-2 block text-xs font-semibold uppercase">
+                  Descripción
+                </label>
 
-          {id && (
-            <button type="button" onClick={limpiarFormulario} className="btn-outline">
-              Cancelar
-            </button>
-          )}
-        </div>
-      </form>
+                <input className="input" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} placeholder="Ej. Ropa de mujer" required />
+              </div>
 
-      {/* Tabla */}
-      <div className="overflow-x-auto border border-sara-line bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-sara-sand text-xs uppercase text-center">
-            <tr>
-              <th className="p-4">Nombre</th>
-              <th className="p-4">Descripción</th>
-              <th className="p-4 text-center">Acciones</th>
-            </tr>
-          </thead>
+              <div className="flex items-end gap-2">
+                <button className="btn-primary flex-1 cursor-pointer disabled:opacity-50" type="submit" disabled={guardando}>
+                  {guardando
+                    ? 'Guardando...'
+                    : id
+                      ? 'Guardar cambios'
+                      : 'Agregar'}
+                </button>
 
-          <tbody className="text-center">
-            {loading ? (
-              <tr>
-                <td colSpan={4} className="p-6 text-center text-sara-stone">
-                  Cargando categorías...
-                </td>
-              </tr>
-            ) : categorias.length === 0 ? (
-              <tr>
-                <td colSpan={4} className="p-6 text-center text-sara-stone">
-                  No hay categorías registradas.
-                </td>
-              </tr>
-            ) : (
-              categorias.map((cat) => (
-                <tr key={cat.id} className="border-t border-sara-line">
-                  <td className="p-4 font-medium">{cat.nombre}</td>
+                {id && (
+                  <button type="button" onClick={limpiarFormulario} className="btn-outline">
+                    Cancelar
+                  </button>
+                )}
+              </div>
+            </form>
 
-                  <td className="p-4">{cat.descripcion}</td>
+            {/* Tabla */}
+            <div className="overflow-x-auto border border-sara-line bg-white">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-sara-sand text-xs uppercase text-center">
+                  <tr>
+                    <th className="p-4">Nombre</th>
+                    <th className="p-4">Descripción</th>
+                    <th className="p-4 text-center">Acciones</th>
+                  </tr>
+                </thead>
 
-                  <td className="p-4">
-                    <div className="flex justify-center gap-3">
-                      <button type="button" onClick={() => editarCategoria(cat)} className="text-sara-brown hover:underline">
-                        Editar
-                      </button>
+                <tbody className="text-center">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={4} className="p-6 text-center text-sara-stone">
+                        Cargando categorías...
+                      </td>
+                    </tr>
+                  ) : categorias.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="p-6 text-center text-sara-stone">
+                        No hay categorías registradas.
+                      </td>
+                    </tr>
+                  ) : (
+                    categorias.map((cat) => (
+                      <tr key={cat.id} className="border-t border-sara-line">
+                        <td className="p-4 font-medium">{cat.nombre}</td>
 
-                      <button type="button" onClick={() => eliminarCategoria(cat.id)} className="text-red-600 hover:underline">
-                        Eliminar
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+                        <td className="p-4">{cat.descripcion}</td>
+
+                        <td className="p-4">
+                          <div className="flex justify-center gap-3">
+                            <button type="button" onClick={() => editarCategoria(cat)} className="text-sara-brown hover:underline">
+                              Editar
+                            </button>
+
+                            <button type="button" onClick={() => eliminarCategoria(cat.id)} className="text-red-600 hover:underline">
+                              Eliminar
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
+    </>
   );
 }

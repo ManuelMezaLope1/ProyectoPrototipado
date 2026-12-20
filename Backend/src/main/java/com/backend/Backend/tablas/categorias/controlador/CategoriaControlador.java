@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.backend.Backend.tablas.categorias.dto.CategoriaDto;
 import com.backend.Backend.tablas.categorias.entidad.Categoria;
 import com.backend.Backend.tablas.categorias.servicio.CategoriaServicioImpl;
 
@@ -33,7 +34,7 @@ public class CategoriaControlador {
     */
 
     @GetMapping("/categorias")
-    public List<Categoria> listarTodasLasCategorias() {
+    public List<CategoriaDto> listarTodasLasCategorias() {
         return categoriaServicio.obtenerTodasLasCategorias();
     }
 

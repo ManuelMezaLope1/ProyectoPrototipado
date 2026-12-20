@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.backend.Backend.tablas.carro.dto.CarroCompletoDto;
 import com.backend.Backend.tablas.carro.dto.CarroDto;
+import com.backend.Backend.tablas.carro.dto.CarroRespuestaDto;
 import com.backend.Backend.tablas.carro.entidad.Carro;
 import com.backend.Backend.tablas.carro.servicio.CarroServicioImpl;
 
@@ -46,7 +47,7 @@ public class CarroControlador {
     */
 
     @PostMapping("/carro")
-    public Carro guardarProducto(@RequestBody CarroDto fav) {
+    public CarroRespuestaDto guardarProducto(@RequestBody CarroDto fav) {
         return servicio.guardarCarro(fav);
     }
 

@@ -7,9 +7,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import com.backend.Backend.excepcion.ResourceNotFoundException;
+import com.backend.Backend.tablas.historiales.dto.DetallesHistorialEntradaDto;
+import com.backend.Backend.tablas.historiales.dto.DetallesHistorialSalidaDto;
 import com.backend.Backend.tablas.historiales.dto.DetallesProductosDto;
 import com.backend.Backend.tablas.historiales.dto.HistorialEntradaDto;
 import com.backend.Backend.tablas.historiales.dto.HistorialSalidaDto;
+import com.backend.Backend.tablas.historiales.dto.PrincipalHistorialDto;
 import com.backend.Backend.tablas.historiales.dto.ProductoCategoriaDto;
 import com.backend.Backend.tablas.historiales.entidad.Historial;
 import com.backend.Backend.tablas.historiales.entidad.HistorialEntrada;
@@ -60,8 +63,23 @@ public class HistorialServicioImpl implements HistorialServicio{
     }
 
     @Override
-    public List<HistorialEntrada> obtenerHistorialEntrada(){
-        return historialEntradaRepositorio.findAll();
+    public List<DetallesHistorialEntradaDto> obtenerDetallesHistorialEntrada(Long historialId){
+        return historialEntradaRepositorio.obtenerDetallesHistorialEntrada(historialId);
+    }
+
+    @Override 
+    public List<PrincipalHistorialDto> obtenerPrincipalHistorialEntrada(){
+        return historialEntradaRepositorio.obtenerPrincipalHistorialEntrada();
+    }
+
+    @Override
+    public List<DetallesHistorialSalidaDto> obtenerDetallesHistorialSalida(Long historialId) {
+        return historialSalidaRepositorio.obtenerDetallesHistorialSalida(historialId);
+    }
+
+    @Override
+    public List<PrincipalHistorialDto> obtenerPrincipalHistorialSalida(){
+        return historialSalidaRepositorio.obtenerPrincipalHistorialSalida();
     }
     
     /*

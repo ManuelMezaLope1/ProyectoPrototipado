@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import com.backend.Backend.excepcion.ResourceNotFoundException;
+import com.backend.Backend.tablas.categorias.dto.CategoriaDto;
 import com.backend.Backend.tablas.categorias.entidad.Categoria;
 import com.backend.Backend.tablas.categorias.repositorio.CategoriaRepositorio;
 
@@ -25,8 +26,8 @@ public class CategoriaServicioImpl implements CategoriaServicio{
     */
 
     @Override
-    public List<Categoria> obtenerTodasLasCategorias(){
-        return categoriaRepositorio.findAll();
+    public List<CategoriaDto> obtenerTodasLasCategorias(){
+        return categoriaRepositorio.obtenerTodasLasCategorias();
     }
 
     @Override

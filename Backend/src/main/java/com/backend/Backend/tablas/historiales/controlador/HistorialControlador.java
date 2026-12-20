@@ -10,9 +10,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.backend.Backend.tablas.historiales.dto.DetallesHistorialEntradaDto;
+import com.backend.Backend.tablas.historiales.dto.DetallesHistorialSalidaDto;
 import com.backend.Backend.tablas.historiales.dto.DetallesProductosDto;
 import com.backend.Backend.tablas.historiales.dto.HistorialEntradaDto;
 import com.backend.Backend.tablas.historiales.dto.HistorialSalidaDto;
+import com.backend.Backend.tablas.historiales.dto.PrincipalHistorialDto;
 import com.backend.Backend.tablas.historiales.dto.ProductoCategoriaDto;
 import com.backend.Backend.tablas.historiales.entidad.Historial;
 import com.backend.Backend.tablas.historiales.entidad.HistorialEntrada;
@@ -49,10 +52,26 @@ public class HistorialControlador {
         return historialServicio.obtenerHistorial();
     }
 
-    @GetMapping("/public/historial-entrada-lote")
-    public List<HistorialEntrada> obtenerHistorialEntrada() {
-        return historialServicio.obtenerHistorialEntrada();
+    @GetMapping("/public/historial-entrada-detalles")
+    public List<DetallesHistorialEntradaDto> obtenerDetallesHistorialEntrada(@RequestParam Long historialId) {
+        return historialServicio.obtenerDetallesHistorialEntrada(historialId);
     }
+
+    @GetMapping("/public/principal-historial-entrada")
+    public List<PrincipalHistorialDto> obtenerPrincipalHistorialEntrada() {
+        return historialServicio.obtenerPrincipalHistorialEntrada();
+    }
+
+    @GetMapping("/public/historial-salida-detalles")
+    public List<DetallesHistorialSalidaDto> obtenerDetallesHistorialSalida(@RequestParam Long historialId) {
+        return historialServicio.obtenerDetallesHistorialSalida(historialId);
+    }
+    
+    @GetMapping("/public/principal-historial-salida")
+    public List<PrincipalHistorialDto> obtenerPrincipalHistorialSalida() {
+        return historialServicio.obtenerPrincipalHistorialSalida();
+    }
+    
 
     /*
     ==================================================================================================================================================

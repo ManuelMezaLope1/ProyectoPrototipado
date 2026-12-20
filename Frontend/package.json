@@ -12,6 +12,7 @@
   "dependencies": {
     "bootstrap": "^6.0.0-alpha.1",
     "chart.js": "^4.6.2",
+    "lightningcss-win32-x64-msvc": "^1.33.0",
     "lucide-react": "^1.71.0",
     "react": "^19.3.1",
     "react-bootstrap": "^2.10.10",

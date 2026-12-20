@@ -6,6 +6,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.backend.Backend.tablas.carro.entidad.Carro;
 import com.backend.Backend.tablas.direcciones.entidad.Direccion;
 import com.backend.Backend.tablas.favoritos.entidad.Favoritos;
+import com.backend.Backend.tablas.intermediarias.preferenciaColor.entidad.PreferenciaColor;
+import com.backend.Backend.tablas.intermediarias.preferenciaTalla.entidad.PreferenciaTalla;
 import com.backend.Backend.tablas.rol.modelo.Rol;
 
 import jakarta.persistence.Entity;
@@ -53,11 +55,20 @@ public class Usuario {
     @JsonIgnoreProperties({ "usuario" })
     private List<Direccion> direccion;
 
+    @OneToMany(mappedBy = "usuario")
+    @JsonIgnoreProperties({ "usuario" })
+    private List<PreferenciaTalla> preferenciaTalla;
+
+    @OneToMany(mappedBy = "usuario")
+    @JsonIgnoreProperties({ "usuario" })
+    private List<PreferenciaColor> preferenciaColor;
+
     public Usuario(){}
 
     public Usuario(Long id, String nombre, String apellido, Integer celular, List<Rol> roles, String username,
             String password, List<Favoritos> favoritoProductoUsuario, List<Carro> carroProductoUsuario,
-            List<Direccion> direccion) {
+            List<Direccion> direccion, List<PreferenciaTalla> preferenciaTalla,
+            List<PreferenciaColor> preferenciaColor) {
         this.id = id;
         this.nombre = nombre;
         this.apellido = apellido;
@@ -68,10 +79,13 @@ public class Usuario {
         this.favoritoProductoUsuario = favoritoProductoUsuario;
         this.carroProductoUsuario = carroProductoUsuario;
         this.direccion = direccion;
+        this.preferenciaTalla = preferenciaTalla;
+        this.preferenciaColor = preferenciaColor;
     }
 
     public Usuario(String nombre, String apellido, Integer celular, List<Rol> roles, String username, String password,
-            List<Favoritos> favoritoProductoUsuario, List<Carro> carroProductoUsuario, List<Direccion> direccion) {
+            List<Favoritos> favoritoProductoUsuario, List<Carro> carroProductoUsuario, List<Direccion> direccion,
+            List<PreferenciaTalla> preferenciaTalla, List<PreferenciaColor> preferenciaColor) {
         this.nombre = nombre;
         this.apellido = apellido;
         this.celular = celular;
@@ -81,6 +95,8 @@ public class Usuario {
         this.favoritoProductoUsuario = favoritoProductoUsuario;
         this.carroProductoUsuario = carroProductoUsuario;
         this.direccion = direccion;
+        this.preferenciaTalla = preferenciaTalla;
+        this.preferenciaColor = preferenciaColor;
     }
 
     public Long getId() {
@@ -161,5 +177,21 @@ public class Usuario {
 
     public void setDireccion(List<Direccion> direccion) {
         this.direccion = direccion;
+    }
+
+    public List<PreferenciaTalla> getPreferenciaTalla() {
+        return preferenciaTalla;
+    }
+
+    public void setPreferenciaTalla(List<PreferenciaTalla> preferenciaTalla) {
+        this.preferenciaTalla = preferenciaTalla;
+    }
+
+    public List<PreferenciaColor> getPreferenciaColor() {
+        return preferenciaColor;
+    }
+
+    public void setPreferenciaColor(List<PreferenciaColor> preferenciaColor) {
+        this.preferenciaColor = preferenciaColor;
     }
 }

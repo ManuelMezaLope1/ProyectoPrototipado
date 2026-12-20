@@ -19,11 +19,13 @@ public class ProductoCompletoDto {
     private String coloresIds;
     private String colores;
     private String hexs;
-    
+    private Double precioMinimo;
+    private Double precioMaximo;
+
     public ProductoCompletoDto(Long id, String nombre, Long categoriaId, String categoria, Integer cantidad,
             String descripcion, Double precioCompra, Double precioVenta, Long coleccionId, String coleccion,
             String material, String tallasIds, String tallas, String imagenesIds, String imagenes, String coloresIds,
-            String colores, String hexs) {
+            String colores, String hexs, Double precioMinimo, Double precioMaximo) {
         this.id = id;
         this.nombre = nombre;
         this.categoriaId = categoriaId;
@@ -41,7 +43,9 @@ public class ProductoCompletoDto {
         this.imagenes = imagenes;
         this.coloresIds = coloresIds;
         this.colores = colores;
-        this.hexs=hexs;
+        this.hexs = hexs;
+        this.precioMinimo = precioMinimo;
+        this.precioMaximo = precioMaximo;
     }
 
     public Long getId() {
@@ -186,5 +190,21 @@ public class ProductoCompletoDto {
 
     public void setHexs(String hexs) {
         this.hexs = hexs;
+    }
+
+    public Double getPrecioMinimo() {
+        return precioMinimo;
+    }
+
+    public void setPrecioMinimo(Double precioMinimo) {
+        this.precioMinimo = precioMinimo;
+    }
+
+    public Double getPrecioMaximo() {
+        return precioMaximo;
+    }
+
+    public void setPrecioMaximo(Double precioMaximo) {
+        this.precioMaximo = precioMaximo;
     }
 }

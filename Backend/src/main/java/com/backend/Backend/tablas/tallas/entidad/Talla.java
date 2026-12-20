@@ -2,6 +2,7 @@ package com.backend.Backend.tablas.tallas.entidad;
 
 import java.util.List;
 
+import com.backend.Backend.tablas.intermediarias.preferenciaTalla.entidad.PreferenciaTalla;
 import com.backend.Backend.tablas.intermediarias.productoTalla.entidad.ProductoTalla;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
@@ -24,19 +25,27 @@ public class Talla {
     @JsonIgnoreProperties({ "talla" })
     private List<ProductoTalla> productoTalla;
 
+    @OneToMany(mappedBy = "talla")
+    @JsonIgnoreProperties({ "talla" })
+    private List<PreferenciaTalla> preferenciaTalla;
+
     public Talla(){}
 
-    public Talla(Long id, String talla, String tipo_talla, List<ProductoTalla> productoTalla) {
+    public Talla(Long id, String talla, String tipo_talla, List<ProductoTalla> productoTalla,
+            List<PreferenciaTalla> preferenciaTalla) {
         this.id = id;
         this.talla = talla;
         this.tipo_talla = tipo_talla;
         this.productoTalla = productoTalla;
+        this.preferenciaTalla = preferenciaTalla;
     }
 
-    public Talla(String talla, String tipo_talla, List<ProductoTalla> productoTalla) {
+    public Talla(String talla, String tipo_talla, List<ProductoTalla> productoTalla,
+            List<PreferenciaTalla> preferenciaTalla) {
         this.talla = talla;
         this.tipo_talla = tipo_talla;
         this.productoTalla = productoTalla;
+        this.preferenciaTalla = preferenciaTalla;
     }
 
     public Long getId() {
@@ -69,5 +78,13 @@ public class Talla {
 
     public void setProductoTalla(List<ProductoTalla> productoTalla) {
         this.productoTalla = productoTalla;
+    }
+
+    public List<PreferenciaTalla> getPreferenciaTalla() {
+        return preferenciaTalla;
+    }
+
+    public void setPreferenciaTalla(List<PreferenciaTalla> preferenciaTalla) {
+        this.preferenciaTalla = preferenciaTalla;
     }
 }

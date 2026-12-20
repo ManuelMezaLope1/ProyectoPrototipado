@@ -1,4 +1,4 @@
-import type { DetallesProductos, HistorialInterfaz, HistorialRequest, ProductoCategoriaInterfaz, VentaRequest } from "./interfaz/HistorialInterfaz";
+import type { DetallesHistorialEntrada, DetallesHistorialSalida, DetallesProductos, HistorialInterfaz, HistorialRequest, PedidoInterfaz, PrincipalHistorial, ProductoCategoriaInterfaz, ProductoEntradaRegistro, VentaRequest } from "./interfaz/HistorialInterfaz";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -50,10 +50,52 @@ export async function obtenerDetallesProductos(productoId: number): Promise<Deta
     }
 }
 
-interface ProductoEntradaRegistro {
-    productoId: number;
-    cantidad: number;
-    total: number;
+export async function obtenerPrincipalHistorialEntrada(): Promise<PrincipalHistorial[]> {
+    const url = `${API_URL}/api/v1/public/principal-historial-entrada`;
+
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            const mensaje = await response.text();
+
+            console.error("Respuesta del servidor:", mensaje);
+
+            throw new Error(
+                `Error HTTP ${response.status}: ${mensaje}`
+            );
+        }
+
+        return await response.json();
+
+    } catch (error) {
+        console.error("Error al consultar los detalles principales de la entrada:", error);
+        throw error;
+    }
+}
+
+export async function obtenerDetallesHistorialEntrada(historialId: number): Promise<DetallesHistorialEntrada[]> {
+    const url = `${API_URL}/api/v1/public/historial-entrada-detalles?historialId=${historialId}`;
+
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            const mensaje = await response.text();
+
+            console.error("Respuesta del servidor:", mensaje);
+
+            throw new Error(
+                `Error HTTP ${response.status}: ${mensaje}`
+            );
+        }
+
+        return await response.json();
+
+    } catch (error) {
+        console.error("Error al consultar los detalles de la entrada:", error);
+        throw error;
+    }
 }
 
 export async function registrarHistorialEntrada(historial: HistorialRequest, productos: ProductoEntradaRegistro[]): Promise<HistorialInterfaz> {
@@ -105,16 +147,55 @@ export async function registrarHistorialEntrada(historial: HistorialRequest, pro
     return historialRegistrado;
 }
 
+export async function obtenerPrincipalHistorialSalida(): Promise<PrincipalHistorial[]> {
+    const url = `${API_URL}/api/v1/public/principal-historial-salida`;
 
-export async function registrarHistorialSalida(
-    historial: HistorialRequest,
-    venta: VentaRequest,
-    productos: ProductoEntradaRegistro[]
-): Promise<HistorialInterfaz> {
+    try {
+        const response = await fetch(url);
 
-    // 1. Registrar historial
-    console.log("1. Enviando historial:", historial);
+        if (!response.ok) {
+            const mensaje = await response.text();
 
+            console.error("Respuesta del servidor:", mensaje);
+
+            throw new Error(
+                `Error HTTP ${response.status}: ${mensaje}`
+            );
+        }
+
+        return await response.json();
+
+    } catch (error) {
+        console.error("Error al consultar los detalles principales de la salida:", error);
+        throw error;
+    }
+}
+
+export async function obtenerDetallesHistorialSalida(historialId: number): Promise<DetallesHistorialSalida[]> {
+    const url = `${API_URL}/api/v1/public/historial-salida-detalles?historialId=${historialId}`;
+
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            const mensaje = await response.text();
+
+            console.error("Respuesta del servidor:", mensaje);
+
+            throw new Error(
+                `Error HTTP ${response.status}: ${mensaje}`
+            );
+        }
+
+        return await response.json();
+
+    } catch (error) {
+        console.error("Error al consultar los detalles de la salida:", error);
+        throw error;
+    }
+}
+
+export async function registrarHistorialSalida(historial: HistorialRequest, venta: VentaRequest, productos: ProductoEntradaRegistro[]): Promise<HistorialInterfaz> {
     const response = await fetch(
         `${API_URL}/api/v1/public/historial`,
         {
@@ -138,9 +219,6 @@ export async function registrarHistorialSalida(
     if (!historialRegistrado.id) {
         throw new Error("No se recibió el ID del historial.");
     }
-
-    // 2. Registrar venta
-    console.log("2. Enviando venta:", venta);
 
     const responseVentas = await fetch(
         `${API_URL}/api/v1/public/ventas`,
@@ -166,7 +244,6 @@ export async function registrarHistorialSalida(
         throw new Error("No se recibió el ID de la venta.");
     }
 
-    // 3. Registrar detalles de salida
     const detallesVenta = productos.map((producto) => ({
         historialId: historialRegistrado.id,
         ventaId: ventaRegistrada.id,
@@ -174,12 +251,6 @@ export async function registrarHistorialSalida(
         cantidad: producto.cantidad,
         total: producto.total,
     }));
-
-    console.log("Detalles:", detallesVenta);
-console.log("¿Es un array?", Array.isArray(detallesVenta));
-console.log("JSON:", JSON.stringify(detallesVenta));
-
-    console.log("3. Enviando detalles de salida:", detallesVenta);
 
     const responseDetalles = await fetch(
         `${API_URL}/api/v1/public/historial-salida-lote`,
@@ -193,11 +264,34 @@ console.log("JSON:", JSON.stringify(detallesVenta));
     );
 
     const textoDetalles = await responseDetalles.text();
-    console.log("Respuesta detalles:", responseDetalles.status, textoDetalles);
 
     if (!responseDetalles.ok) {
         throw new Error(`Error detalles de salida: ${textoDetalles}`);
     }
 
     return historialRegistrado;
+}
+
+export async function obtenerPedidos(usuarioId: number): Promise<PedidoInterfaz[]> {
+    const url = `${API_URL}/api/v1/public/pedidos?usuarioId=${usuarioId}`;
+
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            const mensaje = await response.text();
+
+            console.error("Respuesta del servidor:", mensaje);
+
+            throw new Error(
+                `Error HTTP ${response.status}: ${mensaje}`
+            );
+        }
+
+        return await response.json();
+
+    } catch (error) {
+        console.error("Error al consultar los pedidos:", error);
+        throw error;
+    }
 }
